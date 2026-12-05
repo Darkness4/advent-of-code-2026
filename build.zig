@@ -1,0 +1,55 @@
+const std = @import("std");
+
+pub fn build(b: *std.Build) !void {
+    const target = b.standardTargetOptions(.{});
+    const optimize = b.standardOptimizeOption(.{
+        .preferred_optimize_mode = .ReleaseFast,
+    });
+
+    // Discover src/*.zig at build time so new days need no build.zig edit.
+    const io = b.graph.io;
+    var src_dir = std.Io.Dir.cwd().openDir(io, "src", .{ .iterate = true }) catch @panic("cannot open src directory");
+    var days: [26][]const u8 = undefined;
+    var day_count: usize = 0;
+    var it = src_dir.iterate();
+    while (try it.next(io)) |entry| {
+        if (entry.kind != .file) continue;
+        const name = entry.name;
+        if (!std.mem.endsWith(u8, name, ".zig")) continue;
+        days[day_count] = b.dupe(name[0 .. name.len - ".zig".len]);
+        day_count += 1;
+    }
+    std.mem.sort([]const u8, days[0..day_count], {}, struct {
+        fn lessThan(_: void, lhs: []const u8, rhs: []const u8) bool {
+            return std.mem.order(u8, lhs, rhs) == .lt;
+        }
+    }.lessThan);
+
+    const test_run = b.step("test", "Run unit tests");
+    const all_run = b.step("all", "Run all");
+
+    for (days[0..day_count]) |day| {
+        const mod = b.createModule(.{
+            .root_source_file = b.path(b.fmt("src/{s}.zig", .{day})),
+            .optimize = optimize,
+            .target = target,
+        });
+        const exe = b.addExecutable(.{
+            .name = day,
+            .root_module = mod,
+        });
+        b.installArtifact(exe);
+
+        const day_run = b.step(day, b.fmt("Run {s}", .{day}));
+        day_run.dependOn(&b.addRunArtifact(exe).step);
+        all_run.dependOn(day_run);
+
+        const day_test = b.addTest(.{
+            .name = day,
+            .root_module = mod,
+        });
+        test_run.dependOn(&b.addRunArtifact(day_test).step);
+    }
+}
+
+
