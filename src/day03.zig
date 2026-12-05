@@ -1,4 +1,5 @@
 const std = @import("std");
+const bench = @import("bench.zig");
 
 const input = std.mem.trim(u8, @embedFile("day03.txt"), "\n");
 
@@ -66,6 +67,8 @@ pub fn main() !void {
     const p2_time = start.durationTo(std.Io.Timestamp.now(io, .awake)).nanoseconds;
     std.debug.print("day03 p1: {} in {}ns\n", .{ result_p1, p1_time });
     std.debug.print("day03 p2: {} in {}ns\n", .{ result_p2, p2_time });
+    try bench.run(std.heap.page_allocator, io, "day03 p1", day03, .{input});
+    try bench.run(std.heap.page_allocator, io, "day03 p2", day03p2, .{input});
 }
 
 test "day03" {

@@ -1,4 +1,5 @@
 const std = @import("std");
+const bench = @import("bench.zig");
 
 const input = std.mem.trim(u8, @embedFile("day04.txt"), "\n");
 
@@ -13,10 +14,10 @@ fn day04(data: []const u8) !usize {
     return total;
 }
 
-fn day04p2(data: []const u8) !usize {
+fn day04p2(allocator: std.mem.Allocator, data: []const u8) !usize {
     // One big line: newlines removed.
-    const buf = try std.heap.page_allocator.alloc(u8, data.len);
-    defer std.heap.page_allocator.free(buf);
+    const buf = try allocator.alloc(u8, data.len);
+    defer allocator.free(buf);
     var n: usize = 0;
     for (data) |c| {
         if (c != '\n') {
@@ -52,13 +53,20 @@ fn period(line: []const u8) !usize {
 pub fn main() !void {
     var io_threaded = std.Io.Threaded.init_single_threaded;
     const io = io_threaded.io();
+    // Static memory pool: no OS heap calls inside the timed region.
+    var pool: [input.len + 16]u8 = undefined;
+    var fba = std.heap.FixedBufferAllocator.init(&pool);
+    const allocator = fba.allocator();
     const start = std.Io.Timestamp.now(io, .awake);
     const result_p1 = try day04(input);
-    const p1_time = start.durationTo(std.Io.Timestamp.now(io, .awake)).nanoseconds;
-    const result_p2 = try day04p2(input);
-    const p2_time = start.durationTo(std.Io.Timestamp.now(io, .awake)).nanoseconds;
+    const after_p1 = std.Io.Timestamp.now(io, .awake);
+    const p1_time = start.durationTo(after_p1).nanoseconds;
+    const result_p2 = try day04p2(allocator, input);
+    const p2_time = after_p1.durationTo(std.Io.Timestamp.now(io, .awake)).nanoseconds;
     std.debug.print("day04 p1: {} in {}ns\n", .{ result_p1, p1_time });
     std.debug.print("day04 p2: {} in {}ns\n", .{ result_p2, p2_time });
+    try bench.run(std.heap.page_allocator, io, "day04 p1", day04, .{input});
+    try bench.run(std.heap.page_allocator, io, "day04 p2", day04p2, .{ allocator, input });
 }
 
 test "day04" {
@@ -116,7 +124,7 @@ test "day04.5" {
 }
 
 test "day04p2" {
-    const result = try day04p2("rro???g?g?????r???????g???yy?v?o???vb?g???y??v?or????r?o????????r??v?r");
+    const result = try day04p2(std.heap.page_allocator, "rro???g?g?????r???????g???yy?v?o???vb?g???y??v?or????r?o????????r??v?r");
     const expect = 16;
     std.testing.expect(result == expect) catch |err| {
         std.debug.print("got: {}, expect: {}\n", .{ result, expect });

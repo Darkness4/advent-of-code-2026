@@ -15,6 +15,7 @@ pub fn build(b: *std.Build) !void {
     while (try it.next(io)) |entry| {
         if (entry.kind != .file) continue;
         const name = entry.name;
+        if (std.mem.eql(u8, name, "bench.zig")) continue; // helper module, not a day
         if (!std.mem.endsWith(u8, name, ".zig")) continue;
         days[day_count] = b.dupe(name[0 .. name.len - ".zig".len]);
         day_count += 1;
@@ -27,6 +28,9 @@ pub fn build(b: *std.Build) !void {
 
     const test_run = b.step("test", "Run unit tests");
     const all_run = b.step("all", "Run all");
+    // Chain the "all" runs so days execute sequentially in ASC order
+    // (independent steps would otherwise be scheduled arbitrarily).
+    var prev_all: ?*std.Build.Step = null;
 
     for (days[0..day_count]) |day| {
         const mod = b.createModule(.{
@@ -42,7 +46,11 @@ pub fn build(b: *std.Build) !void {
 
         const day_run = b.step(day, b.fmt("Run {s}", .{day}));
         day_run.dependOn(&b.addRunArtifact(exe).step);
-        all_run.dependOn(day_run);
+
+        const all_day = b.addRunArtifact(exe);
+        if (prev_all) |prev| all_day.step.dependOn(prev);
+        prev_all = &all_day.step;
+        all_run.dependOn(&all_day.step);
 
         const day_test = b.addTest(.{
             .name = day,
