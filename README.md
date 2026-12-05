@@ -18,18 +18,18 @@ zig build <dayX>
 
 ## Benchmark results
 
-Times in microseconds (µs) / milliseconds (ms), measured on 2026-12-05 with `zig build all` (default Debug optimize mode, avg±stddev over `runs` iterations, 2s deadline, min 4 runs).
+Times in microseconds (µs) / milliseconds (ms), measured on 2026-12-05 with `zig build all` in ReleaseFast (`.fast`) optimize mode, avg±stddev over `runs` iterations (2s deadline, min 4, max 1M runs). Note: day02 p1 runs faster than the timestamp resolution, so its numbers are at the noise floor.
 
-| Day   | Part | Runs  | Avg ± SD        | Min      | Max       | p75      | p99      | p995     |
-| ----- | ---- | ----- | --------------- | -------- | --------- | -------- | -------- | -------- |
-| day01 | p1   | 5960  | 329.2 ± 10.4 µs | 317.3 µs | 589.5 µs  | 329.7 µs | 366.7 µs | 387.4 µs |
-| day01 | p2   | 6828  | 292.5 ± 12.8 µs | 279.8 µs | 426.6 µs  | 291.0 µs | 344.3 µs | 352.8 µs |
-| day02 | p1   | 54392 | 28.4 ± 1.7 µs   | 27.5 µs  | 84.3 µs   | 28.2 µs  | 35.2 µs  | 41.2 µs  |
-| day02 | p2   | 62774 | 30.0 ± 2.6 µs   | 28.7 µs  | 80.9 µs   | 29.6 µs  | 45.8 µs  | 47.4 µs  |
-| day03 | p1   | 400   | 5.00 ± 0.09 ms  | 4.87 ms  | 5.69 ms   | 5.04 ms  | 5.33 ms  | 5.39 ms  |
-| day03 | p2   | 8     | 242.8 ± 1.7 ms  | 241.2 ms | 246.6 ms  | 242.9 ms | 246.6 ms | 246.6 ms |
-| day04 | p1   | 2586  | 741.2 ± 27.7 µs | 710.0 µs | 1082.1 µs | 752.1 µs | 829.7 µs | 850.6 µs |
-| day04 | p2   | 5283  | 338.7 ± 16.1 µs | 315.4 µs | 434.0 µs  | 339.9 µs | 394.4 µs | 400.4 µs |
+| Day   | Part | Runs    | Avg ± SD         | Min      | Max       | p75      | p99      | p995     |
+| ----- | ---- | ------- | ---------------- | -------- | --------- | -------- | -------- | -------- |
+| day01 | p1   | 85236   | 23.0 ± 3.2 µs    | 21.9 µs  | 100.1 µs  | 22.7 µs  | 40.1 µs  | 52.2 µs  |
+| day01 | p2   | 91315   | 19.6 ± 2.9 µs    | 19.1 µs  | 192.3 µs  | 19.3 µs  | 25.8 µs  | 46.9 µs  |
+| day02 | p1   | 1000000 | 0.015 ± 0.016 µs | 0.010 µs | 8.5 µs    | 0.020 µs | 0.021 µs | 0.021 µs |
+| day02 | p2   | 903342  | 1.32 ± 0.90 µs   | 1.11 µs  | 89.0 µs   | 1.31 µs  | 1.37 µs  | 1.69 µs  |
+| day03 | p1   | 3034    | 637.9 ± 25.4 µs  | 610.4 µs | 783.6 µs  | 651.7 µs | 723.5 µs | 734.9 µs |
+| day03 | p2   | 100     | 19.74 ± 0.76 ms  | 18.52 ms | 21.63 ms  | 20.19 ms | 21.03 ms | 21.63 ms |
+| day04 | p1   | 23064   | 35.0 ± 0.9 µs    | 34.4 µs  | 69.3 µs   | 34.9 µs  | 38.8 µs  | 39.1 µs  |
+| day04 | p2   | 13697   | 45.8 ± 11.9 µs   | 39.2 µs  | 192.4 µs  | 53.2 µs  | 103.1 µs | 117.0 µs |
 
 ## Compatibility
 

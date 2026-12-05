@@ -2,6 +2,8 @@ const std = @import("std");
 
 pub const deadline: std.Io.Duration = .fromSeconds(2);
 const min_runs: usize = 4;
+// Cap: at ~20ns/run the raw formula would ask for 100M samples (1.6GB).
+const max_runs: usize = 1_000_000;
 
 /// Runs `func` repeatedly to fill a ~deadline budget, then prints
 /// avg±stddev, min, max, p75, p99, p995 in nanoseconds.
@@ -19,7 +21,7 @@ pub fn run(
 
     var runs = min_runs;
     if (first_ns > 0) {
-        runs = @intCast(@max(@as(i96, min_runs), @divTrunc(deadline.nanoseconds, first_ns)));
+        runs = @intCast(@max(@as(i96, min_runs), @min(@as(i96, max_runs), @divTrunc(deadline.nanoseconds, first_ns))));
     }
 
     const samples = try allocator.alloc(i96, runs);

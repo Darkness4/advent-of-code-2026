@@ -2,9 +2,8 @@ const std = @import("std");
 
 pub fn build(b: *std.Build) !void {
     const target = b.standardTargetOptions(.{});
-    const optimize = b.standardOptimizeOption(.{
-        .preferred_optimize_mode = .ReleaseFast,
-    });
+    // Default to ReleaseFast; override with -Doptimize=Debug etc.
+    const optimize = b.option(std.builtin.Optimize, "optimize", "Prioritize performance, safety, or binary size") orelse .fast;
 
     // Discover src/*.zig at build time so new days need no build.zig edit.
     const io = b.graph.io;
