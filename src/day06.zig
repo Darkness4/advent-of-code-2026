@@ -124,6 +124,84 @@ fn day06(data: []const u8) !usize {
     return best_id;
 }
 
+const Coord = struct { usize, usize };
+
+/// Apply one of the 8 orientations of the square (transpose + flips + rotations).
+fn orient(p: Coord, swap: bool, sx: isize, sy: isize) [2]isize {
+    const x: isize = @intCast(p[0]);
+    const y: isize = @intCast(p[1]);
+    return if (swap) .{ sx * y, sy * x } else .{ sx * x, sy * y };
+}
+
+fn day06p2(data: []const u8, u1_coord: Coord, u2_coord: Coord, u3_coord: Coord, find_id: u16) !Coord {
+    var g: Grid = .{};
+    build(&g, data);
+
+    var n_nodes: usize = 0;
+    for (1..max_nodes) |id| {
+        if (g.deg[id] != 0) n_nodes += 1;
+    }
+    var w: usize = 1; // grid is square: side = sqrt(node count)
+    while (w * w < n_nodes) w += 1;
+
+    var corners: [4]u16 = undefined;
+    var n_corners: usize = 0;
+    for (1..max_nodes) |id| {
+        if (g.deg[id] == 2 and n_corners < 4) {
+            corners[n_corners] = @intCast(id);
+            n_corners += 1;
+        }
+    }
+    if (n_corners != 4) return error.NotAGrid;
+
+    // Canonical frame: BFS from corner A, and from corner B sitting w-1 steps
+    // away (an edge neighbour, not the diagonal one). For a tile at (x,y):
+    // distA = x+y and distB = (w-1-x)+y, so x = (distA-distB+w-1)/2.
+    var dist_a: [max_nodes]u16 = undefined;
+    bfs(&g, corners[0], &dist_a);
+    var b: u16 = 0;
+    for (corners) |c| {
+        if (dist_a[c] == w) b = c; // stored distances are true + 1
+    }
+    var dist_b: [max_nodes]u16 = undefined;
+    bfs(&g, b, &dist_b);
+
+    const anchors = [3]Coord{ u1_coord, u2_coord, u3_coord };
+    const anchor_ids = [3]u16{ 1, 2, 3 };
+    for (0..8) |k| {
+        const swap = (k & 4) != 0;
+        const sx: isize = if (k & 1 != 0) -1 else 1;
+        const sy: isize = if (k & 2 != 0) -1 else 1;
+
+        const p0 = orient(canonical(&dist_a, &dist_b, w, anchor_ids[0]), swap, sx, sy);
+        const tx: isize = @as(isize, @intCast(anchors[0][0])) - p0[0];
+        const ty: isize = @as(isize, @intCast(anchors[0][1])) - p0[1];
+
+        var ok = true;
+        for (1..3) |i| {
+            const p = orient(canonical(&dist_a, &dist_b, w, anchor_ids[i]), swap, sx, sy);
+            if (p[0] + tx != @as(isize, @intCast(anchors[i][0])) or
+                p[1] + ty != @as(isize, @intCast(anchors[i][1])))
+            {
+                ok = false;
+                break;
+            }
+        }
+        if (!ok) continue;
+
+        const p = orient(canonical(&dist_a, &dist_b, w, find_id), swap, sx, sy);
+        return .{ @intCast(p[0] + tx), @intCast(p[1] + ty) };
+    }
+    return error.NoPlacement;
+}
+
+fn canonical(dist_a: *const [max_nodes]u16, dist_b: *const [max_nodes]u16, w: usize, id: u16) Coord {
+    const dx: isize = @as(isize, dist_a[id]) - @as(isize, dist_b[id]) + @as(isize, @intCast(w)) - 1;
+    const x = @divFloor(dx, 2);
+    const y = @as(isize, dist_a[id]) - 1 - x;
+    return .{ @intCast(x), @intCast(y) };
+}
+
 pub fn main() !void {
     var io_threaded = std.Io.Threaded.init_single_threaded;
     const io = io_threaded.io();
@@ -131,14 +209,27 @@ pub fn main() !void {
     const result_p1 = try day06(input);
     const after_p1 = std.Io.Timestamp.now(io, .awake);
     const p1_time = start.durationTo(after_p1).nanoseconds;
+    const result_p2 = try day06p2(input, .{ 47, 30 }, .{ 29, 59 }, .{ 56, 35 }, 2026);
+    const after_p2 = std.Io.Timestamp.now(io, .awake);
+    const p2_time = after_p1.durationTo(after_p2).nanoseconds;
     std.debug.print("day06 p1: {} in {}ns\n", .{ result_p1, p1_time });
+    std.debug.print("day06 p2: ({}, {}) in {}ns\n", .{ result_p2[0], result_p2[1], p2_time });
     try bench.run(std.heap.page_allocator, io, "day06 p1", day06, .{input});
+    try bench.run(std.heap.page_allocator, io, "day06 p2", day06p2, .{ input, .{ 47, 30 }, .{ 29, 59 }, .{ 56, 35 }, @as(u16, 2026) });
 }
 
 test "day06" {
     const result = try day06(input_test);
     const expect = 6;
     std.testing.expect(result == expect) catch |err| {
+        std.debug.print("got: {}, expect: {}\n", .{ result, expect });
+        return err;
+    };
+}
+test "day06p2" {
+    const result = try day06p2(input_test, .{ 11, 20 }, .{ 10, 22 }, .{ 12, 20 }, 7);
+    const expect = Coord{ 12, 22 };
+    std.testing.expect(std.meta.eql(result, expect)) catch |err| {
         std.debug.print("got: {}, expect: {}\n", .{ result, expect });
         return err;
     };
