@@ -92,7 +92,9 @@ fn bfs(g: *const Grid, src: u16, dist: []u16) void {
     }
 }
 
-fn day06(g: *const Grid) !usize {
+fn day06(data: []const u8) !usize {
+    var g: Grid = .{};
+    build(&g, data);
     // Corners of the rectangular grid are the degree-2 tiles.
     var corners: [4]u16 = undefined;
     var n_corners: usize = 0;
@@ -106,7 +108,7 @@ fn day06(g: *const Grid) !usize {
     // The middle tile of a rectangular grid is the one equidistant from all
     // four corners: BFS from each corner and minimise the maximum distance.
     var dists: [4][max_nodes]u16 = undefined;
-    for (0..n_corners) |c| bfs(g, corners[c], &dists[c]);
+    for (0..n_corners) |c| bfs(&g, corners[c], &dists[c]);
 
     var best_id: usize = 0;
     var best_ecc: u16 = std.math.maxInt(u16);
@@ -125,20 +127,16 @@ fn day06(g: *const Grid) !usize {
 pub fn main() !void {
     var io_threaded = std.Io.Threaded.init_single_threaded;
     const io = io_threaded.io();
-    var grid: Grid = .{};
-    build(&grid, input);
     const start = std.Io.Timestamp.now(io, .awake);
-    const result_p1 = try day06(&grid);
+    const result_p1 = try day06(input);
     const after_p1 = std.Io.Timestamp.now(io, .awake);
     const p1_time = start.durationTo(after_p1).nanoseconds;
     std.debug.print("day06 p1: {} in {}ns\n", .{ result_p1, p1_time });
-    try bench.run(std.heap.page_allocator, io, "day06 p1", day06, .{&grid});
+    try bench.run(std.heap.page_allocator, io, "day06 p1", day06, .{input});
 }
 
 test "day06" {
-    var grid: Grid = .{};
-    build(&grid, input_test);
-    const result = try day06(&grid);
+    const result = try day06(input_test);
     const expect = 6;
     std.testing.expect(result == expect) catch |err| {
         std.debug.print("got: {}, expect: {}\n", .{ result, expect });
