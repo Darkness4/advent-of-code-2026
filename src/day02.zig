@@ -4,11 +4,21 @@ const input = std.mem.trim(u8, @embedFile("day02.txt"), "\n");
 
 const pattern = "roygbv";
 
+// Comptime char -> pattern-index table: forces a branchless lookup instead of
+// the indirect jump table LLVM builds from indexOfScalar (which mispredicts
+// on random input). 255 marks a non-colour byte, keeping the old panic shape.
+const lookup = blk: {
+    var table: [256]u8 = @splat(255);
+    for (pattern, 0..) |c, i| table[c] = @intCast(i);
+    break :blk table;
+};
+
 pub fn day02(data: []const u8) !usize {
     var steps: usize = 0;
     var cursor: usize = 0;
     for (data) |c| {
-        const target = std.mem.indexOfScalar(u8, pattern, c).?;
+        const target = lookup[c];
+        if (target == 255) return error.InvalidColour;
         // Walk right (cyclically); landing on the cursor's own char costs a full loop.
         const dist = (target + pattern.len - cursor) % pattern.len;
         steps += if (dist == 0) pattern.len else dist;
@@ -19,7 +29,7 @@ pub fn day02(data: []const u8) !usize {
 
 pub fn day02p2(allocator: std.mem.Allocator, data: []const u8) !usize {
     // Counting sort: only 6 distinct chars, emit in descending legend order.
-    var counts = std.mem.zeroes([256]u32);
+    var counts: [256]u32 = @splat(0);
     for (data) |c| counts[c] += 1;
     const sorted = try allocator.alloc(u8, data.len);
     defer allocator.free(sorted);

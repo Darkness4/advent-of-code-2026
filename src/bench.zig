@@ -14,9 +14,15 @@ pub fn run(
     func: anytype,
     args: anytype,
 ) !void {
+    const RT = @typeInfo(@TypeOf(func)).@"fn".return_type.?;
+    const Payload = if (@typeInfo(RT) == .error_union) @typeInfo(RT).error_union.payload else RT;
+    // Volatile sink: forces LLVM to keep the (otherwise pure and DCE-able) call.
+    var sink_storage: Payload = undefined;
+    const sink: *volatile Payload = &sink_storage;
+
     // Dummy run: its duration calibrates the run count.
     var t0 = std.Io.Timestamp.now(io, .awake);
-    _ = try @call(.auto, func, args);
+    sink.* = try @call(.auto, func, args);
     const first_ns: i96 = t0.durationTo(std.Io.Timestamp.now(io, .awake)).nanoseconds;
 
     var runs = min_runs;
@@ -28,9 +34,10 @@ pub fn run(
     defer allocator.free(samples);
     for (samples) |*s| {
         const t = std.Io.Timestamp.now(io, .awake);
-        _ = try @call(.auto, func, args);
+        sink.* = try @call(.auto, func, args);
         s.* = t.durationTo(std.Io.Timestamp.now(io, .awake)).nanoseconds;
     }
+    _ = sink.*;
     std.mem.sort(i96, samples, {}, std.sort.asc(i96));
 
     var sum: f64 = 0;

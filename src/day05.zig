@@ -152,8 +152,8 @@ pub fn day05p2(allocator: std.mem.Allocator, data: []const u8) !usize {
     var ops: [16]Op = undefined;
     const n = parseOps(data, ops[0..]);
 
-    var visited = std.mem.zeroes([10000]bool);
-    var queue = std.mem.zeroes([10000]u16);
+    var visited: [10000]bool = @splat(false);
+    var queue: [10000]u16 = @splat(0);
     var qhead: usize = 0;
     var qtail: usize = 1; // value 0
     visited[0] = true;

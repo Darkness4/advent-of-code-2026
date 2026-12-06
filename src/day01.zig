@@ -31,7 +31,7 @@ pub fn day01p2(data: []const u8) !usize {
 
 fn pick(data: []const u8, comptime least: bool) !usize {
     // shortcut: assumes every number is < 10_000, use a hash map if inputs can be larger
-    var counts = std.mem.zeroes([10_000]u32);
+    var counts: [10_000]u32 = @splat(0);
     var lines = std.mem.splitScalar(u8, data, '\n');
     while (lines.next()) |line| {
         var ch_idx: usize = 0;
