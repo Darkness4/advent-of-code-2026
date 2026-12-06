@@ -1,4 +1,7 @@
-# Advent of code 2026 in Zig
+# Advent of code 2026
+
+Two implementations of the same puzzles: the original Zig one in `src/`, and a
+Rust one in `rust/` that reads the very same input files.
 
 ## Run
 
@@ -6,6 +9,24 @@
 zig build <dayX>
 # zig build day01
 ```
+
+## Run the Rust port
+
+```shell
+cd rust
+cargo run --release --bin day01
+cargo test --release
+```
+
+The Rust crate has **no third-party dependencies** — benchmarking, the memory
+pool and the input scanner are all hand-rolled on `std`, so there is no
+supply-chain surface to audit. Each day is a binary in `rust/src/bin/`, the
+shared pieces live in `rust/src/` (`bench`, `pool`, `scan`, `inputs`), and the
+inputs are pulled in with `include_str!` from `src/*.txt` so the two
+implementations can never drift apart.
+
+Like the Zig days, the Rust ones allocate nothing inside the timed region: each
+day carves its scratch out of a preallocated `Pool` created once in `main`.
 
 ## Run with docker
 
@@ -17,6 +38,8 @@ zig build <dayX>
 ```
 
 ## Benchmark results
+
+### Zig
 
 | Day   | Part | Runs    | Avg ± SD         | Min      | Max      | p75      | p99      | p995     |
 | ----- | ---- | ------- | ---------------- | -------- | -------- | -------- | -------- | -------- |
@@ -33,6 +56,28 @@ zig build <dayX>
 | day06 | p1   | 31620   | 29.7 ± 2.4 µs    | 28.8 µs  | 196.0 µs | 29.4 µs  | 39.0 µs  | 45.2 µs  |
 | day06 | p2   | 36169   | 20.4 ± 2.1 µs    | 19.7 µs  | 208.8 µs | 20.1 µs  | 30.8 µs  | 33.2 µs  |
 
+### Rust
+
+Single run per day on the same machine, release profile
+(`opt-level = 3`, `lto = "fat"`, `codegen-units = 1`).
+
+| Day   | Part | Runs    | Avg ± SD        | Min      | Max      | p75      | p99      | p995     |
+| ----- | ---- | ------- | --------------- | -------- | -------- | -------- | -------- | -------- |
+| day01 | p1   | 38307   | 38.0 ± 3.0 µs   | 36.6 µs  | 131.1 µs | 37.6 µs  | 51.8 µs  | 61.9 µs  |
+| day01 | p2   | 46947   | 38.1 ± 2.3 µs   | 37.0 µs  | 120.4 µs | 37.8 µs  | 47.4 µs  | 51.3 µs  |
+| day02 | p1   | 1000000 | 0.62 ± 0.18 µs  | 0.56 µs  | 77.8 µs  | 0.62 µs  | 1.01 µs  | 1.12 µs  |
+| day02 | p2   | 1000000 | 1.22 ± 0.33 µs  | 1.09 µs  | 77.7 µs  | 1.21 µs  | 1.60 µs  | 1.72 µs  |
+| day03 | p1   | 2718    | 690.7 ± 23.0 µs | 667.8 µs | 976.4 µs | 691.5 µs | 814.0 µs | 847.4 µs |
+| day03 | p2   | 90      | 22.27 ± 0.75 ms | 18.88 ms | 22.98 ms | 22.51 ms | 22.98 ms | 22.98 ms |
+| day04 | p1   | 15926   | 49.6 ± 4.1 µs   | 46.5 µs  | 159.6 µs | 49.2 µs  | 63.7 µs  | 70.3 µs  |
+| day04 | p2   | 16697   | 53.5 ± 2.3 µs   | 52.3 µs  | 112.4 µs | 53.2 µs  | 61.4 µs  | 71.2 µs  |
+| day05 | p1   | 345363  | 3.55 ± 0.35 µs  | 3.28 µs  | 34.3 µs  | 3.55 µs  | 5.43 µs  | 5.81 µs  |
+| day05 | p2   | 2472    | 777.5 ± 25.3 µs | 751.2 µs | 1.27 ms  | 777.5 µs | 882.5 µs | 929.8 µs |
+| day06 | p1   | 11720   | 109.4 ± 12.1 µs | 97.6 µs  | 272.0 µs | 109.0 µs | 163.6 µs | 185.8 µs |
+| day06 | p2   | 18486   | 87.2 ± 9.9 µs   | 80.2 µs  | 235.2 µs | 86.4 µs  | 141.1 µs | 153.1 µs |
+
 ## Compatibility
 
-Tested on `0.17.1`.
+Zig: tested on `0.17.1`.
+
+Rust: tested on `1.99.1` (edition 2021).

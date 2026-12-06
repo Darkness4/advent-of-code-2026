@@ -1,0 +1,18 @@
+[package]
+name = "aoc2026"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+# No third-party dependencies on purpose: everything (benchmark harness, memory
+# pool, number scanner) is hand-rolled on top of std, so there is no supply-chain
+# surface to rug-pull. See README.md.
+
+[dependencies]
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+# Keep unwinding so `cargo test --release` still works.
+panic = "unwind"
