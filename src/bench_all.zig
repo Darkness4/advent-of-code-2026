@@ -1,0 +1,84 @@
+const std = @import("std");
+const bench = @import("bench.zig");
+const d1 = @import("day01.zig");
+const d2 = @import("day02.zig");
+const d3 = @import("day03.zig");
+const d4 = @import("day04.zig");
+const d5 = @import("day05.zig");
+const d6 = @import("day06.zig");
+
+const input01 = std.mem.trim(u8, @embedFile("day01.txt"), "\n");
+const input02 = std.mem.trim(u8, @embedFile("day02.txt"), "\n");
+const input03 = std.mem.trim(u8, @embedFile("day03.txt"), "\n");
+const input04 = std.mem.trim(u8, @embedFile("day04.txt"), "\n");
+const input05 = std.mem.trim(u8, @embedFile("day05.txt"), "\n");
+const input06 = std.mem.trim(u8, @embedFile("day06.txt"), "\n");
+
+fn selected(day_filter: ?usize, part_filter: ?usize, day: usize, part: usize) bool {
+    return (day_filter == null or day_filter.? == day) and
+        (part_filter == null or part_filter.? == part);
+}
+
+/// Runs every benchmark in one place (or the subset picked by --day N / --part 1|2).
+/// Build with `zig build bench_all`, then run `./zig-out/bin/bench_all`.
+pub fn main(init: std.process.Init.Minimal) !void {
+    var io_threaded = std.Io.Threaded.init_single_threaded;
+    const io = io_threaded.io();
+    // Harness scratch (sample buffer); the day functions get their own pool below.
+    const allocator = std.heap.page_allocator;
+
+    // Static memory pool for the day functions that take an allocator:
+    // room for the biggest input plus day05's 1<<13 u64 slot table.
+    var pool: [1024 * 1024]u8 = undefined;
+    var fba = std.heap.FixedBufferAllocator.init(&pool);
+    const day_allocator = fba.allocator();
+
+    var day_filter: ?usize = null;
+    var part_filter: ?usize = null;
+    const argv = init.args.vector;
+    var i: usize = 1;
+    while (i < argv.len) : (i += 1) {
+        const flag = std.mem.span(argv[i]);
+        const value: ?[*:0]const u8 = if (i + 1 < argv.len) argv[i + 1] else null;
+        if (std.mem.eql(u8, flag, "--day")) {
+            day_filter = try parseFlag("day", value);
+            i += 1;
+        } else if (std.mem.eql(u8, flag, "--part")) {
+            part_filter = try parseFlag("part", value);
+            i += 1;
+        }
+    }
+
+    if (selected(day_filter, part_filter, 1, 1)) try bench.run(allocator, io, "day01 p1", d1.day01, .{input01});
+    if (selected(day_filter, part_filter, 1, 2)) try bench.run(allocator, io, "day01 p2", d1.day01p2, .{input01});
+    if (selected(day_filter, part_filter, 2, 1)) try bench.run(allocator, io, "day02 p1", d2.day02, .{input02});
+    if (selected(day_filter, part_filter, 2, 2)) try bench.run(allocator, io, "day02 p2", d2.day02p2, .{ day_allocator, input02 });
+    if (selected(day_filter, part_filter, 3, 1)) try bench.run(allocator, io, "day03 p1", d3.day03, .{input03});
+    if (selected(day_filter, part_filter, 3, 2)) try bench.run(allocator, io, "day03 p2", d3.day03p2, .{input03});
+    if (selected(day_filter, part_filter, 4, 1)) try bench.run(allocator, io, "day04 p1", d4.day04, .{input04});
+    if (selected(day_filter, part_filter, 4, 2)) try bench.run(allocator, io, "day04 p2", d4.day04p2, .{ day_allocator, input04 });
+    if (selected(day_filter, part_filter, 5, 1)) try bench.run(allocator, io, "day05 p1", d5.day05, .{ day_allocator, input05 });
+    if (selected(day_filter, part_filter, 5, 2)) try bench.run(allocator, io, "day05 p2", d5.day05p2, .{ day_allocator, input05 });
+    if (selected(day_filter, part_filter, 6, 1)) try bench.run(allocator, io, "day06 p1", d6.day06, .{input06});
+    // Puzzle anchors: tile 1 at (47, 30), tile 2 at (29, 59), tile 3 at (56, 35).
+    if (selected(day_filter, part_filter, 6, 2)) try bench.run(allocator, io, "day06 p2", d6.day06p2, .{ input06, .{ 47, 30 }, .{ 29, 59 }, .{ 56, 35 }, @as(u16, 2026) });
+}
+
+fn parseFlag(name: []const u8, value: ?[*:0]const u8) !usize {
+    const v = value orelse {
+        std.debug.print("--{s} needs a value\n", .{name});
+        std.process.exit(1);
+    };
+    return std.fmt.parseInt(usize, std.mem.span(v), 10) catch {
+        std.debug.print("--{s} expects a number, got '{s}'\n", .{ name, std.mem.span(v) });
+        std.process.exit(1);
+    };
+}
+
+test "bench_all selection" {
+    try std.testing.expect(selected(null, null, 3, 2));
+    try std.testing.expect(selected(3, null, 3, 1));
+    try std.testing.expect(!selected(3, null, 4, 1));
+    try std.testing.expect(!selected(null, 2, 3, 1));
+    try std.testing.expect(selected(6, 2, 6, 2));
+}

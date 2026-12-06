@@ -3,15 +3,15 @@
 use std::collections::BTreeMap;
 use std::time::Instant;
 
-use aoc2026::{bench, inputs};
+use aoc2026::inputs;
 
-const INPUT: &str = inputs::DAY01;
+pub const INPUT: &str = inputs::DAY01;
 
-fn day01(data: &str) -> usize {
+pub fn day01(data: &str) -> usize {
     pick(data, false)
 }
 
-fn day01p2(data: &str) -> usize {
+pub fn day01p2(data: &str) -> usize {
     pick(data, true)
 }
 
@@ -48,8 +48,6 @@ fn main() {
     let p2_time = after_p1.elapsed().as_nanos();
     println!("day01 p1: {result_p1} in {p1_time}ns");
     println!("day01 p2: {result_p2} in {p2_time}ns");
-    bench::run("day01 p1", || day01(INPUT));
-    bench::run("day01 p2", || day01p2(INPUT));
 }
 
 #[cfg(test)]

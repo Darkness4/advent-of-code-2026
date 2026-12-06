@@ -4,15 +4,15 @@
 use std::collections::VecDeque;
 use std::time::Instant;
 
-use aoc2026::{bench, inputs};
+use aoc2026::inputs;
 
-const INPUT: &str = inputs::DAY06;
+pub const INPUT: &str = inputs::DAY06;
 
 /// A tile coordinate in the placed grid.
 #[derive(Clone, Copy, PartialEq, Debug)]
-struct Coord {
-    x: usize,
-    y: usize,
+pub struct Coord {
+    pub x: usize,
+    pub y: usize,
 }
 
 /// The eight orientations of a square: transpose flag plus one sign per axis.
@@ -83,7 +83,7 @@ fn bfs(adj: &Adj, src: usize) -> Vec<usize> {
 /// The middle tile of a rectangular grid is the one equidistant from all four
 /// corners, so: BFS from each corner, then take the tile minimising the largest
 /// of its four distances.
-fn day06(data: &str) -> usize {
+pub fn day06(data: &str) -> usize {
     let adj = build(data);
     let dists: Vec<Vec<usize>> = corners(&adj).iter().map(|&c| bfs(&adj, c)).collect();
 
@@ -130,7 +130,7 @@ fn canonical(dist_a: &[usize], dist_b: &[usize], w: usize, id: usize) -> [isize;
 ///
 /// `None` when the graph does not have exactly four corners, or when no
 /// orientation fits the anchors.
-fn day06p2(
+pub fn day06p2(
     data: &str,
     u1_coord: Coord,
     u2_coord: Coord,
@@ -203,8 +203,6 @@ fn main() {
         "day06 p2: ({}, {}) in {p2_time}ns",
         result_p2.x, result_p2.y
     );
-    bench::run("day06 p1", || day06(INPUT));
-    bench::run("day06 p2", || day06p2(INPUT, a1, a2, a3, 2026));
 }
 
 #[cfg(test)]

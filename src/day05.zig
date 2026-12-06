@@ -1,5 +1,4 @@
 const std = @import("std");
-const bench = @import("bench.zig");
 
 const input = std.mem.trim(u8, @embedFile("day05.txt"), "\n");
 
@@ -88,7 +87,7 @@ fn hashIdx(v: u64, cap: usize) usize {
     return @as(usize, @truncate(h >> 32)) & (cap - 1);
 }
 
-fn day05(allocator: std.mem.Allocator, data: []const u8) !usize {
+pub fn day05(allocator: std.mem.Allocator, data: []const u8) !usize {
     var ops: [16]Op = undefined;
     const n = parseOps(data, ops[0..]);
 
@@ -148,7 +147,7 @@ fn applyP2(v: u64, op: Op) ?u64 {
     return if (r > 9999) null else r;
 }
 
-fn day05p2(allocator: std.mem.Allocator, data: []const u8) !usize {
+pub fn day05p2(allocator: std.mem.Allocator, data: []const u8) !usize {
     _ = allocator; // State space is 0..9999; everything lives on the stack.
     var ops: [16]Op = undefined;
     const n = parseOps(data, ops[0..]);
@@ -198,8 +197,6 @@ pub fn main() !void {
     const p2_time = after_p1.durationTo(after_p2).nanoseconds;
     std.debug.print("day05 p1: {} in {}ns\n", .{ result_p1, p1_time });
     std.debug.print("day05 p2: {} in {}ns\n", .{ result_p2, p2_time });
-    try bench.run(std.heap.page_allocator, io, "day05 p1", day05, .{ allocator, input });
-    try bench.run(std.heap.page_allocator, io, "day05 p2", day05p2, .{ allocator, input });
 }
 
 test "day05" {

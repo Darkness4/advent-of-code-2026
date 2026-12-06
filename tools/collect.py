@@ -15,7 +15,6 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "bench.jsonl"
-DAYS = [f"day0{i}" for i in range(1, 7)]
 
 
 def run(cmd, cwd=ROOT):
@@ -42,18 +41,18 @@ def main():
     args = ap.parse_args()
 
     if not args.skip_build:
-        run(["zig", "build"])
+        run(["zig", "build", "bench_all"])
         run(["cargo", "build", "--release"], cwd=ROOT / "rust")
 
     rows = []
-    for day in DAYS:
-        for lang, exe in (
-            ("zig", ROOT / "zig-out" / "bin" / day),
-            ("rust", ROOT / "rust" / "target" / "release" / day),
-        ):
-            found = collect(exe)
-            print(f"  {lang:4} {day}: {len(found)} benchmarks", file=sys.stderr)
-            rows.extend(found)
+    # One bench_all binary per language runs all 12 benchmarks in one place.
+    for lang, exe in (
+        ("zig", ROOT / "zig-out" / "bin" / "bench_all"),
+        ("rust", ROOT / "rust" / "target" / "release" / "bench_all"),
+    ):
+        found = collect(exe)
+        print(f"  {lang}: {len(found)} benchmarks", file=sys.stderr)
+        rows.extend(found)
 
     OUT.write_text("".join(json.dumps(r, separators=(",", ":")) + "\n" for r in rows))
     print(f"wrote {len(rows)} rows to {OUT.relative_to(ROOT)}", file=sys.stderr)

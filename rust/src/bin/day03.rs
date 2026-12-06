@@ -3,9 +3,9 @@
 
 use std::time::Instant;
 
-use aoc2026::{bench, inputs};
+use aoc2026::inputs;
 
-const INPUT: &str = inputs::DAY03;
+pub const INPUT: &str = inputs::DAY03;
 
 /// The map as rows of bytes; rectangular, per the shortcut note below.
 fn rows(data: &str) -> Vec<&[u8]> {
@@ -13,7 +13,7 @@ fn rows(data: &str) -> Vec<&[u8]> {
     data.lines().map(|l| l.as_bytes()).collect()
 }
 
-fn day03(data: &str) -> usize {
+pub fn day03(data: &str) -> usize {
     let rows = rows(data);
     let h = rows.len();
     let w = rows[0].len();
@@ -38,7 +38,7 @@ fn day03(data: &str) -> usize {
 
 /// Diamonds inscribed in an axis-aligned bounding box of side `size`, with each
 /// corner `rot` steps around from its box corner (rot=0 is the p1 square).
-fn day03p2(data: &str) -> usize {
+pub fn day03p2(data: &str) -> usize {
     let rows = rows(data);
     let h = rows.len();
     let w = rows[0].len();
@@ -72,8 +72,6 @@ fn main() {
     let p2_time = start.elapsed().as_nanos();
     println!("day03 p1: {result_p1} in {p1_time}ns");
     println!("day03 p2: {result_p2} in {p2_time}ns");
-    bench::run("day03 p1", || day03(INPUT));
-    bench::run("day03 p2", || day03p2(INPUT));
 }
 
 #[cfg(test)]

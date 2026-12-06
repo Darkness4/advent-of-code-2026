@@ -15,6 +15,7 @@ pub fn build(b: *std.Build) !void {
         if (entry.kind != .file) continue;
         const name = entry.name;
         if (std.mem.eql(u8, name, "bench.zig")) continue; // helper module, not a day
+        if (std.mem.eql(u8, name, "bench_all.zig")) continue; // benchmark binary, built below
         if (!std.mem.endsWith(u8, name, ".zig")) continue;
         days[day_count] = b.dupe(name[0 .. name.len - ".zig".len]);
         day_count += 1;
@@ -57,6 +58,23 @@ pub fn build(b: *std.Build) !void {
         });
         test_run.dependOn(&b.addRunArtifact(day_test).step);
     }
+
+    // Dedicated benchmark binary: `zig build bench_all` builds it, then run
+    // ./zig-out/bin/bench_all (optionally with --day N / --part 1|2).
+    const bench_mod = b.createModule(.{
+        .root_source_file = b.path("src/bench_all.zig"),
+        .optimize = optimize,
+        .target = target,
+    });
+    const bench_exe = b.addExecutable(.{
+        .name = "bench_all",
+        .root_module = bench_mod,
+    });
+    b.installArtifact(bench_exe);
+    const bench_all_run = b.step("bench_all", "Build the bench_all benchmark binary");
+    bench_all_run.dependOn(&b.addInstallArtifact(bench_exe, .{}).step);
+    const bench_all_test = b.addTest(.{ .name = "bench_all", .root_module = bench_mod });
+    test_run.dependOn(&b.addRunArtifact(bench_all_test).step);
 }
 
 

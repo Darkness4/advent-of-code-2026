@@ -1,5 +1,4 @@
 const std = @import("std");
-const bench = @import("bench.zig");
 
 const input = std.mem.trim(u8, @embedFile("day01.txt"), "\n");
 const input_test = std.mem.trim(u8, @embedFile("day01_test.txt"), "\n");
@@ -22,11 +21,11 @@ fn scanNumber(comptime T: type, data: []const u8, idx: *usize) ?T {
     }
 }
 
-fn day01(data: []const u8) !usize {
+pub fn day01(data: []const u8) !usize {
     return pick(data, false);
 }
 
-fn day01p2(data: []const u8) !usize {
+pub fn day01p2(data: []const u8) !usize {
     return pick(data, true);
 }
 
@@ -67,8 +66,6 @@ pub fn main() !void {
     const p2_time = start.durationTo(std.Io.Timestamp.now(io, .awake)).nanoseconds;
     std.debug.print("day01 p1: {} in {}ns\n", .{ result_p1, p1_time });
     std.debug.print("day01 p2: {} in {}ns\n", .{ result_p2, p2_time });
-    try bench.run(std.heap.page_allocator, io, "day01 p1", day01, .{input});
-    try bench.run(std.heap.page_allocator, io, "day01 p2", day01p2, .{input});
 }
 
 test "day01" {

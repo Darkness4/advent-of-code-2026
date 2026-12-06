@@ -1,9 +1,8 @@
 const std = @import("std");
-const bench = @import("bench.zig");
 
 const input = std.mem.trim(u8, @embedFile("day04.txt"), "\n");
 
-fn day04(data: []const u8) !usize {
+pub fn day04(data: []const u8) !usize {
     // Per-line: shortest period; accumulate over all lines.
     var total: usize = 0;
     var lines = std.mem.splitScalar(u8, data, '\n');
@@ -14,7 +13,7 @@ fn day04(data: []const u8) !usize {
     return total;
 }
 
-fn day04p2(allocator: std.mem.Allocator, data: []const u8) !usize {
+pub fn day04p2(allocator: std.mem.Allocator, data: []const u8) !usize {
     // One big line: newlines removed.
     const buf = try allocator.alloc(u8, data.len);
     defer allocator.free(buf);
@@ -65,8 +64,6 @@ pub fn main() !void {
     const p2_time = after_p1.durationTo(std.Io.Timestamp.now(io, .awake)).nanoseconds;
     std.debug.print("day04 p1: {} in {}ns\n", .{ result_p1, p1_time });
     std.debug.print("day04 p2: {} in {}ns\n", .{ result_p2, p2_time });
-    try bench.run(std.heap.page_allocator, io, "day04 p1", day04, .{input});
-    try bench.run(std.heap.page_allocator, io, "day04 p2", day04p2, .{ allocator, input });
 }
 
 test "day04" {

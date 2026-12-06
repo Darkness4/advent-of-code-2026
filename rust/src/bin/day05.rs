@@ -5,9 +5,9 @@
 use std::collections::{HashSet, VecDeque};
 use std::time::Instant;
 
-use aoc2026::{bench, inputs};
+use aoc2026::inputs;
 
-const INPUT: &str = inputs::DAY05;
+pub const INPUT: &str = inputs::DAY05;
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Op {
@@ -111,7 +111,7 @@ fn apply(v: u64, op: Op) -> u64 {
 
 /// Sum of every value reachable with at most three presses: a breadth-first
 /// search over the reachable set, three rounds deep.
-fn day05(data: &str) -> usize {
+pub fn day05(data: &str) -> usize {
     let ops = parse_ops(data);
     let mut seen = HashSet::new();
     let mut frontier = vec![0u64];
@@ -137,7 +137,7 @@ fn day05(data: &str) -> usize {
 }
 
 /// p2: the display is clamped to four digits, so the state space is 0..=9999.
-fn day05p2(data: &str) -> usize {
+pub fn day05p2(data: &str) -> usize {
     let ops = parse_ops(data);
     let mut seen = vec![false; 10_000];
     let mut queue = VecDeque::new();
@@ -169,8 +169,6 @@ fn main() {
     let p2_time = after_p1.elapsed().as_nanos();
     println!("day05 p1: {result_p1} in {p1_time}ns");
     println!("day05 p2: {result_p2} in {p2_time}ns");
-    bench::run("day05 p1", || day05(INPUT));
-    bench::run("day05 p2", || day05p2(INPUT));
 }
 
 #[cfg(test)]

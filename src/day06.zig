@@ -16,7 +16,6 @@
 //! Both parts share the same static `Grid`; nothing is heap allocated.
 
 const std = @import("std");
-const bench = @import("bench.zig");
 
 const input = std.mem.trim(u8, @embedFile("day06.txt"), "\n");
 const input_test = std.mem.trim(u8, @embedFile("day06_test.txt"), "\n");
@@ -127,7 +126,7 @@ fn bfs(g: *const Grid, src: u16, dist: []u16) void {
 ///
 /// Never fails; the error union only exists because `bench.run` calls through
 /// `@call(.auto, ...)`.
-fn day06(data: []const u8) !usize {
+pub fn day06(data: []const u8) !usize {
     var g: Grid = .{};
     build(&g, data);
     // Corners of the rectangular grid are the degree-2 tiles.
@@ -182,7 +181,7 @@ fn orient(p: Coord, swap: bool, sx: isize, sy: isize) [2]isize {
 ///
 /// Errors with `error.NotAGrid` when the graph does not have exactly four
 /// corners, and `error.NoPlacement` when no orientation fits the anchors.
-fn day06p2(data: []const u8, u1_coord: Coord, u2_coord: Coord, u3_coord: Coord, find_id: u16) !Coord {
+pub fn day06p2(data: []const u8, u1_coord: Coord, u2_coord: Coord, u3_coord: Coord, find_id: u16) !Coord {
     var g: Grid = .{};
     build(&g, data);
 
@@ -261,8 +260,8 @@ fn canonical(dist_a: *const [max_nodes]u16, dist_b: *const [max_nodes]u16, w: us
     return .{ @intCast(x), @intCast(y) };
 }
 
-/// Run both parts on the puzzle input, print the answers with their wall time,
-/// then hand each part to the shared benchmark harness.
+/// Run both parts on the puzzle input and print the answers with their wall time.
+/// The benchmark harness lives in bench_all.zig.
 pub fn main() !void {
     var io_threaded = std.Io.Threaded.init_single_threaded;
     const io = io_threaded.io();
@@ -276,8 +275,6 @@ pub fn main() !void {
     const p2_time = after_p1.durationTo(after_p2).nanoseconds;
     std.debug.print("day06 p1: {} in {}ns\n", .{ result_p1, p1_time });
     std.debug.print("day06 p2: ({}, {}) in {}ns\n", .{ result_p2[0], result_p2[1], p2_time });
-    try bench.run(std.heap.page_allocator, io, "day06 p1", day06, .{input});
-    try bench.run(std.heap.page_allocator, io, "day06 p2", day06p2, .{ input, .{ 47, 30 }, .{ 29, 59 }, .{ 56, 35 }, @as(u16, 2026) });
 }
 
 // The 3x3 example grid: its middle tile is 6.

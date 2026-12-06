@@ -3,11 +3,11 @@
 
 use std::time::Instant;
 
-use aoc2026::{bench, inputs};
+use aoc2026::inputs;
 
-const INPUT: &str = inputs::DAY04;
+pub const INPUT: &str = inputs::DAY04;
 
-fn day04(data: &str) -> usize {
+pub fn day04(data: &str) -> usize {
     // Per-line: shortest period; accumulate over all lines.
     data.lines()
         .filter(|line| !line.is_empty())
@@ -16,7 +16,7 @@ fn day04(data: &str) -> usize {
 }
 
 /// One big line: newlines removed.
-fn day04p2(data: &str) -> usize {
+pub fn day04p2(data: &str) -> usize {
     period(data.replace('\n', "").as_bytes())
 }
 
@@ -46,8 +46,6 @@ fn main() {
     let p2_time = after_p1.elapsed().as_nanos();
     println!("day04 p1: {result_p1} in {p1_time}ns");
     println!("day04 p2: {result_p2} in {p2_time}ns");
-    bench::run("day04 p1", || day04(INPUT));
-    bench::run("day04 p2", || day04p2(INPUT));
 }
 
 #[cfg(test)]

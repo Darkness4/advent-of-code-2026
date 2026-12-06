@@ -1,11 +1,10 @@
 const std = @import("std");
-const bench = @import("bench.zig");
 
 const input = std.mem.trim(u8, @embedFile("day02.txt"), "\n");
 
 const pattern = "roygbv";
 
-fn day02(data: []const u8) !usize {
+pub fn day02(data: []const u8) !usize {
     var steps: usize = 0;
     var cursor: usize = 0;
     for (data) |c| {
@@ -18,7 +17,7 @@ fn day02(data: []const u8) !usize {
     return steps;
 }
 
-fn day02p2(allocator: std.mem.Allocator, data: []const u8) !usize {
+pub fn day02p2(allocator: std.mem.Allocator, data: []const u8) !usize {
     // Counting sort: only 6 distinct chars, emit in descending legend order.
     var counts = std.mem.zeroes([256]u32);
     for (data) |c| counts[c] += 1;
@@ -47,8 +46,6 @@ pub fn main() !void {
     const p2_time = after_p1.durationTo(std.Io.Timestamp.now(io, .awake)).nanoseconds;
     std.debug.print("day02 p1: {} in {}ns\n", .{ result_p1, p1_time });
     std.debug.print("day02 p2: {} in {}ns\n", .{ result_p2, p2_time });
-    try bench.run(std.heap.page_allocator, io, "day02 p1", day02, .{input});
-    try bench.run(std.heap.page_allocator, io, "day02 p2", day02p2, .{ allocator, input });
 }
 
 test "day02" {

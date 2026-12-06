@@ -3,14 +3,14 @@
 
 use std::time::Instant;
 
-use aoc2026::{bench, inputs};
+use aoc2026::inputs;
 
-const INPUT: &str = inputs::DAY02;
+pub const INPUT: &str = inputs::DAY02;
 
 /// The colour cycle; its length is the modulus for p1.
 const PATTERN: &[u8] = b"roygbv";
 
-fn day02(data: &str) -> usize {
+pub fn day02(data: &str) -> usize {
     let bytes = data.as_bytes();
     let mut steps = 0;
     let mut cursor = 0;
@@ -28,7 +28,7 @@ fn day02(data: &str) -> usize {
 
 /// Re-sort the input into the legend's reverse order (`rvbgyo`) and re-run p1
 /// on it; that is what the second half of the puzzle asks for.
-fn day02p2(data: &str) -> usize {
+pub fn day02p2(data: &str) -> usize {
     let bytes = data.as_bytes();
     let mut counts = [0usize; 256];
     for &c in bytes {
@@ -57,8 +57,6 @@ fn main() {
     let p2_time = after_p1.elapsed().as_nanos();
     println!("day02 p1: {result_p1} in {p1_time}ns");
     println!("day02 p2: {result_p2} in {p2_time}ns");
-    bench::run("day02 p1", || day02(input));
-    bench::run("day02 p2", || day02p2(input));
 }
 
 #[cfg(test)]
