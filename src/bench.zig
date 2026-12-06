@@ -47,6 +47,17 @@ pub fn run(
         "bench {s}: {d} runs, avg {d:.0}±{d:.0}ns, min {d}ns, max {d}ns, p75 {d}ns, p99 {d}ns, p995 {d}ns\n",
         .{ name, runs, avg, stddev, samples[0], samples[runs - 1], pct(samples, 0.75), pct(samples, 0.99), pct(samples, 0.995) },
     );
+
+    // Machine-readable twin of the line above: one JSON object per benchmark on
+    // stdout (the prose line stays on stderr), so tools/plot.py can chart the
+    // results without parsing sentences.
+    const json = try std.fmt.allocPrint(
+        allocator,
+        "{{\"lang\":\"zig\",\"bench\":\"{s}\",\"runs\":{d},\"avg_ns\":{d:.0},\"stddev_ns\":{d:.0},\"min_ns\":{d},\"max_ns\":{d},\"p75_ns\":{d},\"p99_ns\":{d},\"p995_ns\":{d}}}\n",
+        .{ name, runs, avg, stddev, samples[0], samples[runs - 1], pct(samples, 0.75), pct(samples, 0.99), pct(samples, 0.995) },
+    );
+    defer allocator.free(json);
+    try std.Io.File.stdout().writeStreamingAll(io, json);
 }
 
 fn pct(sorted: []const i96, p: f64) i96 {

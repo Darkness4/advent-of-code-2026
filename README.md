@@ -18,15 +18,44 @@ cargo run --release --bin day01
 cargo test --release
 ```
 
-The Rust crate has **no third-party dependencies** — benchmarking, the memory
-pool and the input scanner are all hand-rolled on `std`, so there is no
-supply-chain surface to audit. Each day is a binary in `rust/src/bin/`, the
-shared pieces live in `rust/src/` (`bench`, `pool`, `scan`, `inputs`), and the
-inputs are pulled in with `include_str!` from `src/*.txt` so the two
-implementations can never drift apart.
+The Rust crate has **no third-party dependencies** — benchmarking and inputs
+are all hand-rolled on `std`, so there is no supply-chain surface to audit.
+Each day is a library module in `rust/src/` (`day01.rs`…`day06.rs`) and a thin
+binary wrapper in `rust/src/bin/`, the shared pieces live in `rust/src/`
+(`bench`, `inputs`), and the inputs are pulled in with `include_str!` from
+`src/*.txt` so the two implementations can never drift apart.
 
-Like the Zig days, the Rust ones allocate nothing inside the timed region: each
-day carves its scratch out of a preallocated `Pool` created once in `main`.
+## Benchmark all days
+
+Both implementations have a dedicated benchmark binary that runs all benchmarks
+in one place, with flags to select a specific day or part:
+
+```shell
+# Zig: benchmark all 12 benchmarks
+zig build bench_all
+./zig-out/bin/bench_all
+
+# Zig: benchmark only day06
+./zig-out/bin/bench_all --day 6
+
+# Zig: benchmark only day06 part 1
+./zig-out/bin/bench_all --day 6 --part 1
+
+# Rust: benchmark all 12 benchmarks
+cd rust
+cargo build --release
+target/release/bench_all
+
+# Rust: benchmark only day06
+target/release/bench_all --day 6
+
+# Rust: benchmark only day06 part 1
+target/release/bench_all --day 6 --part 1
+```
+
+The benchmark binaries emit one JSON object per benchmark on stdout (machine-readable)
+and the human-readable summary on stderr. This lets `tools/collect.py` gather
+results without parsing the prose line.
 
 ## Run with docker
 

@@ -4,6 +4,10 @@
 //! a ~2s budget, then avg±stddev, min, max, p75, p99 and p995 are printed in
 //! nanoseconds. Keeping the formula and the output line identical means the
 //! Zig and Rust tables in README.md stay comparable.
+//!
+//! Stream contract (matches the Zig harness): the human prose line goes to
+//! stderr, one machine-readable JSON object per benchmark goes to stdout, so
+//! `tools/plot.py` can collect results without parsing sentences.
 
 use std::hint::black_box;
 use std::time::{Duration, Instant};
@@ -53,8 +57,18 @@ where
         .sum();
     let stddev = (m2 / runs as f64).sqrt();
 
-    println!(
+    eprintln!(
         "bench {name}: {runs} runs, avg {avg:.0}±{stddev:.0}ns, min {}ns, max {}ns, p75 {}ns, p99 {}ns, p995 {}ns",
+        samples[0],
+        samples[runs - 1],
+        pct(&samples, 0.75),
+        pct(&samples, 0.99),
+        pct(&samples, 0.995),
+    );
+
+    // Machine-readable twin of the line above, same shape as the Zig harness.
+    println!(
+        "{{\"lang\":\"rust\",\"bench\":\"{name}\",\"runs\":{runs},\"avg_ns\":{avg:.0},\"stddev_ns\":{stddev:.0},\"min_ns\":{},\"max_ns\":{},\"p75_ns\":{},\"p99_ns\":{},\"p995_ns\":{}}}",
         samples[0],
         samples[runs - 1],
         pct(&samples, 0.75),
