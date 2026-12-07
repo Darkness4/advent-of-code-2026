@@ -27,6 +27,9 @@ mod day05;
 #[allow(dead_code)]
 #[path = "day06.rs"]
 mod day06;
+#[allow(dead_code)]
+#[path = "day07.rs"]
+mod day07;
 
 fn main() {
     let mut day: Option<usize> = None;
@@ -87,5 +90,11 @@ fn main() {
             .expect("the puzzle grid has four corners and one fitting orientation")
         };
         bench::run("day06 p2", anchors);
+    }
+    if want(7, 1) {
+        bench::run("day07 p1", || day07::day07(day07::INPUT));
+    }
+    if want(7, 2) {
+        bench::run("day07 p2", || day07::day07p2(day07::INPUT));
     }
 }

@@ -6,6 +6,7 @@ const d3 = @import("day03.zig");
 const d4 = @import("day04.zig");
 const d5 = @import("day05.zig");
 const d6 = @import("day06.zig");
+const d7 = @import("day07.zig");
 
 const input01 = std.mem.trim(u8, @embedFile("day01.txt"), "\n");
 const input02 = std.mem.trim(u8, @embedFile("day02.txt"), "\n");
@@ -13,11 +14,18 @@ const input03 = std.mem.trim(u8, @embedFile("day03.txt"), "\n");
 const input04 = std.mem.trim(u8, @embedFile("day04.txt"), "\n");
 const input05 = std.mem.trim(u8, @embedFile("day05.txt"), "\n");
 const input06 = std.mem.trim(u8, @embedFile("day06.txt"), "\n");
+const input07 = std.mem.trim(u8, @embedFile("day07.txt"), "\n");
 
 fn selected(day_filter: ?usize, part_filter: ?usize, day: usize, part: usize) bool {
     return (day_filter == null or day_filter.? == day) and
         (part_filter == null or part_filter.? == part);
 }
+
+/// Static memory pool for the day functions that take an allocator: room for
+/// the biggest input plus day05's 1<<13 u64 slot table and day07's ne×cols
+/// rational matrix (~22 MiB profiled peak). 32 MiB leaves slack. File-scope
+/// because a 32 MiB local would overflow the stack.
+var pool: [32 * 1024 * 1024]u8 = undefined;
 
 /// Runs every benchmark in one place (or the subset picked by --day N / --part 1|2).
 /// Build with `zig build bench_all`, then run `./zig-out/bin/bench_all`.
@@ -26,10 +34,6 @@ pub fn main(init: std.process.Init.Minimal) !void {
     const io = io_threaded.io();
     // Harness scratch (sample buffer); the day functions get their own pool below.
     const allocator = std.heap.page_allocator;
-
-    // Static memory pool for the day functions that take an allocator:
-    // room for the biggest input plus day05's 1<<13 u64 slot table.
-    var pool: [1024 * 1024]u8 = undefined;
     var fba = std.heap.FixedBufferAllocator.init(&pool);
     const day_allocator = fba.allocator();
 
@@ -62,6 +66,8 @@ pub fn main(init: std.process.Init.Minimal) !void {
     if (selected(day_filter, part_filter, 6, 1)) try bench.run(allocator, io, "day06 p1", d6.day06, .{input06});
     // Puzzle anchors: tile 1 at (47, 30), tile 2 at (29, 59), tile 3 at (56, 35).
     if (selected(day_filter, part_filter, 6, 2)) try bench.run(allocator, io, "day06 p2", d6.day06p2, .{ input06, .{ 47, 30 }, .{ 29, 59 }, .{ 56, 35 }, @as(u16, 2026) });
+    if (selected(day_filter, part_filter, 7, 1)) try bench.run(allocator, io, "day07 p1", d7.day07, .{ day_allocator, input07 });
+    if (selected(day_filter, part_filter, 7, 2)) try bench.run(allocator, io, "day07 p2", d7.day07p2, .{ day_allocator, input07 });
 }
 
 fn parseFlag(name: []const u8, value: ?[*:0]const u8) !usize {
