@@ -3,6 +3,29 @@
 Two implementations of the same puzzles: the original Zig one in `src/`, and a
 Rust one in `rust/` that reads the very same input files.
 
+## Implementation details
+
+We're studying both languages at their best:
+
+- Zig memory allocation is pre-allocated or use stack memory.
+- Zig parsing is optimized like hell.
+- Rust usage is idiomatic.
+
+**Why are we doing this? Why aren't we comparing apple to apple?**
+
+Because Zig and Rust **aren't simply the same**, and we know about that already. Zig will be beaten if it uses naive memory safety. And Rust will be beaten explicitness-wise.
+
+I want to judge Zig and Rust at their best:
+
+- How good is Rust syntax compared to Zig?
+- How good is Zig performance compared to Rust?
+
+The benchmarks below shows the good color of Zig. But looking at the Rust implementations, and you would be appalled by Rust syntax for similar performance range.
+
+I'm going to say very clearly: Zig has no future if it isn't as good as C "hacking" implementations. And Rust has no future if Rust syntax looks worse than Zig.
+
+Many people still prefer Java, Kotlin and Go for their syntax, so am I.
+
 ## Run
 
 ```shell
@@ -63,22 +86,22 @@ zig build <dayX>
 
 ### Zig
 
-| Day   | Part | Runs    | Avg ± SD         | Min      | Max      | p75      | p99      | p995     |
-| ----- | ---- | ------- | ---------------- | -------- | -------- | -------- | -------- | -------- |
-| day01 | p1   | 48241   | 21.6 ± 0.6 µs    | 21.1 µs  | 45.1 µs  | 21.6 µs  | 24.7 µs  | 25.5 µs  |
-| day01 | p2   | 97375   | 19.0 ± 0.6 µs    | 18.5 µs  | 55.8 µs  | 19.0 µs  | 22.0 µs  | 22.8 µs  |
-| day02 | p1   | 770712  | 0.91 ± 0.18 µs   | 0.83 µs  | 16.0 µs  | 0.85 µs  | 1.41 µs  | 1.44 µs  |
-| day02 | p2   | 950570  | 1.41 ± 0.23 µs   | 1.19 µs  | 20.0 µs  | 1.48 µs  | 1.90 µs  | 1.99 µs  |
-| day03 | p1   | 3082    | 590.2 ± 10.8 µs  | 575.9 µs | 810.6 µs | 592.3 µs | 642.0 µs | 652.4 µs |
-| day03 | p2   | 106     | 18.87 ± 0.24 ms  | 18.59 ms | 19.74 ms | 18.99 ms | 19.58 ms | 19.74 ms |
-| day04 | p1   | 21279   | 33.8 ± 1.1 µs    | 33.1 µs  | 113.7 µs | 33.7 µs  | 37.6 µs  | 37.7 µs  |
-| day04 | p2   | 13779   | 37.2 ± 6.5 µs    | 35.4 µs  | 185.1 µs | 36.6 µs  | 71.0 µs  | 88.4 µs  |
-| day05 | p1   | 98092   | 3.73 ± 0.18 µs   | 3.61 µs  | 8.86 µs  | 3.74 µs  | 3.83 µs  | 5.01 µs  |
-| day05 | p2   | 5220    | 353.3 ± 5.0 µs   | 344.8 µs | 503.9 µs | 354.9 µs | 362.9 µs | 369.2 µs |
-| day06 | p1   | 23101   | 26.4 ± 0.7 µs    | 25.9 µs  | 72.8 µs  | 26.4 µs  | 29.7 µs  | 30.2 µs  |
-| day06 | p2   | 35935   | 20.3 ± 0.6 µs    | 19.9 µs  | 44.5 µs  | 20.2 µs  | 23.4 µs  | 24.2 µs  |
-| day07 | p1   | 20902   | 15.4 ± 1.3 µs    | 14.9 µs  | 110.5 µs | 15.4 µs  | 19.1 µs  | 20.4 µs  |
-| day07 | p2   | 110     | 12.65 ± 0.73 ms  | 11.58 ms | 15.40 ms | 12.92 ms | 14.99 ms | 15.40 ms |
+| Day   | Part | Runs   | Avg ± SD        | Min      | Max      | p75      | p99      | p995     |
+| ----- | ---- | ------ | --------------- | -------- | -------- | -------- | -------- | -------- |
+| day01 | p1   | 48241  | 21.6 ± 0.6 µs   | 21.1 µs  | 45.1 µs  | 21.6 µs  | 24.7 µs  | 25.5 µs  |
+| day01 | p2   | 97375  | 19.0 ± 0.6 µs   | 18.5 µs  | 55.8 µs  | 19.0 µs  | 22.0 µs  | 22.8 µs  |
+| day02 | p1   | 770712 | 0.91 ± 0.18 µs  | 0.83 µs  | 16.0 µs  | 0.85 µs  | 1.41 µs  | 1.44 µs  |
+| day02 | p2   | 950570 | 1.41 ± 0.23 µs  | 1.19 µs  | 20.0 µs  | 1.48 µs  | 1.90 µs  | 1.99 µs  |
+| day03 | p1   | 3082   | 590.2 ± 10.8 µs | 575.9 µs | 810.6 µs | 592.3 µs | 642.0 µs | 652.4 µs |
+| day03 | p2   | 106    | 18.87 ± 0.24 ms | 18.59 ms | 19.74 ms | 18.99 ms | 19.58 ms | 19.74 ms |
+| day04 | p1   | 21279  | 33.8 ± 1.1 µs   | 33.1 µs  | 113.7 µs | 33.7 µs  | 37.6 µs  | 37.7 µs  |
+| day04 | p2   | 13779  | 37.2 ± 6.5 µs   | 35.4 µs  | 185.1 µs | 36.6 µs  | 71.0 µs  | 88.4 µs  |
+| day05 | p1   | 98092  | 3.73 ± 0.18 µs  | 3.61 µs  | 8.86 µs  | 3.74 µs  | 3.83 µs  | 5.01 µs  |
+| day05 | p2   | 5220   | 353.3 ± 5.0 µs  | 344.8 µs | 503.9 µs | 354.9 µs | 362.9 µs | 369.2 µs |
+| day06 | p1   | 23101  | 26.4 ± 0.7 µs   | 25.9 µs  | 72.8 µs  | 26.4 µs  | 29.7 µs  | 30.2 µs  |
+| day06 | p2   | 35935  | 20.3 ± 0.6 µs   | 19.9 µs  | 44.5 µs  | 20.2 µs  | 23.4 µs  | 24.2 µs  |
+| day07 | p1   | 20902  | 15.4 ± 1.3 µs   | 14.9 µs  | 110.5 µs | 15.4 µs  | 19.1 µs  | 20.4 µs  |
+| day07 | p2   | 110    | 12.65 ± 0.73 ms | 11.58 ms | 15.40 ms | 12.92 ms | 14.99 ms | 15.40 ms |
 
 ### Rust
 
