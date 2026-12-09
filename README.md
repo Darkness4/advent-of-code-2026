@@ -47,7 +47,7 @@ Both implementations have a dedicated benchmark binary that runs all benchmarks
 in one place, with flags to select a specific day or part:
 
 ```shell
-# Zig: benchmark all 12 benchmarks
+# Zig: benchmark all 16 benchmarks
 zig build bench_all
 ./zig-out/bin/bench_all
 
@@ -57,7 +57,7 @@ zig build bench_all
 # Zig: benchmark only day06 part 1
 ./zig-out/bin/bench_all --day 6 --part 1
 
-# Rust: benchmark all 12 benchmarks
+# Rust: benchmark all 16 benchmarks
 cd rust
 cargo build --release
 target/release/bench_all
@@ -72,6 +72,23 @@ target/release/bench_all --day 6 --part 1
 The benchmark binaries emit one JSON object per benchmark on stdout (machine-readable)
 and the human-readable summary on stderr. This lets `tools/collect.py` gather
 results without parsing the prose line.
+
+## Plot the benchmarks
+
+Two scripts, no third-party dependencies:
+
+```shell
+# 1. Run every benchmark (Zig + Rust) and write bench.jsonl
+python3 tools/collect.py            # add --skip-build to reuse existing binaries
+
+# 2. Render charts/*.svg and rewrite the README's Charts section
+python3 tools/plot.py --readme      # without --readme it just prints the markdown
+```
+
+`tools/plot.py` reads `bench.jsonl`, regenerates `charts/avg.svg`,
+`charts/ratio.svg` and `charts/spread.svg`, and (with `--readme`) replaces the
+text between `### Charts` and `## Compatibility` in `README.md` with the fresh
+chart embeds.
 
 ## Run with docker
 
@@ -102,6 +119,8 @@ zig build <dayX>
 | day06 | p2   | 35935  | 20.3 ± 0.6 µs   | 19.9 µs  | 44.5 µs  | 20.2 µs  | 23.4 µs  | 24.2 µs  |
 | day07 | p1   | 20902  | 15.4 ± 1.3 µs   | 14.9 µs  | 110.5 µs | 15.4 µs  | 19.1 µs  | 20.4 µs  |
 | day07 | p2   | 110    | 12.65 ± 0.73 ms | 11.58 ms | 15.40 ms | 12.92 ms | 14.99 ms | 15.40 ms |
+| day08 | p1   | 1000000 | 0.26 ± 0.30 µs | 0.22 µs  | 79.7 µs  | 0.25 µs  | 0.41 µs  | 0.42 µs  |
+| day08 | p2   | 1000000 | 0.52 ± 0.36 µs | 0.48 µs  | 81.0 µs  | 0.51 µs  | 0.64 µs  | 0.70 µs  |
 
 ### Rust
 
@@ -124,6 +143,8 @@ Single run per day on the same machine, release profile
 | day06 | p2   | 18486   | 87.2 ± 9.9 µs   | 80.2 µs  | 235.2 µs | 86.4 µs  | 141.1 µs | 153.1 µs |
 | day07 | p1   | 14416   | 116.3 ± 4.5 µs  | 109.5 µs | 256.9 µs | 116.8 µs | 132.0 µs | 139.3 µs |
 | day07 | p2   | 69      | 15.22 ± 0.99 ms | 14.41 ms | 23.06 ms | 15.24 ms | 23.06 ms | 23.06 ms |
+| day08 | p1   | 835073  | 0.86 ± 1.01 µs  | 0.74 µs  | 105.9 µs | 0.86 µs  | 1.20 µs  | 1.38 µs  |
+| day08 | p2   | 1000000 | 0.74 ± 0.91 µs  | 0.70 µs  | 140.4 µs | 0.72 µs  | 0.73 µs  | 0.77 µs  |
 
 ### Charts
 
