@@ -8,6 +8,7 @@ const d5 = @import("day05.zig");
 const d6 = @import("day06.zig");
 const d7 = @import("day07.zig");
 const d8 = @import("day08.zig");
+const d9 = @import("day09.zig");
 
 const input01 = std.mem.trim(u8, @embedFile("day01.txt"), "\n");
 const input02 = std.mem.trim(u8, @embedFile("day02.txt"), "\n");
@@ -17,6 +18,7 @@ const input05 = std.mem.trim(u8, @embedFile("day05.txt"), "\n");
 const input06 = std.mem.trim(u8, @embedFile("day06.txt"), "\n");
 const input07 = std.mem.trim(u8, @embedFile("day07.txt"), "\n");
 const input08 = std.mem.trim(u8, @embedFile("day08.txt"), "\n");
+const input09 = std.mem.trim(u8, @embedFile("day09.txt"), "\n");
 
 fn selected(day_filter: ?usize, part_filter: ?usize, day: usize, part: usize) bool {
     return (day_filter == null or day_filter.? == day) and
@@ -72,6 +74,8 @@ pub fn main(init: std.process.Init.Minimal) !void {
     if (selected(day_filter, part_filter, 7, 2)) try bench.run(allocator, io, "day07 p2", d7.day07p2, .{ day_allocator, input07 });
     if (selected(day_filter, part_filter, 8, 1)) try bench.run(allocator, io, "day08 p1", d8.day08, .{ day_allocator, input08 });
     if (selected(day_filter, part_filter, 8, 2)) try bench.run(allocator, io, "day08 p2", d8.day08p2, .{ day_allocator, input08 });
+    if (selected(day_filter, part_filter, 9, 1)) try bench.run(allocator, io, "day09 p1", d9.day09, .{ day_allocator, input09 });
+    if (selected(day_filter, part_filter, 9, 2)) try bench.run(allocator, io, "day09 p2", d9.day09p2, .{ day_allocator, input09 });
 }
 
 fn parseFlag(name: []const u8, value: ?[*:0]const u8) !usize {

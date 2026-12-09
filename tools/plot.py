@@ -25,7 +25,7 @@ ZIG = "#e5a00d"
 RUST = "#ce422b"
 FONT = "-apple-system,Segoe UI,Helvetica,Arial,sans-serif"
 
-DAY_ORDER = [f"day0{i}" for i in range(1, 9)]
+DAY_ORDER = [f"day0{i}" for i in range(1, 10)]
 
 
 def esc(s):
@@ -247,12 +247,14 @@ def markdown_snippet():
 def update_readme(snippet):
     readme = ROOT / "README.md"
     text_ = readme.read_text()
-    start = text_.find("### Charts")
-    end = text_.find("## Compatibility")
+    # Anchor on line-start headings: the prose above also mentions both names
+    # inside inline code spans, and a bare find() would match those instead.
+    start = text_.find("\n### Charts\n")
+    end = text_.find("\n## Compatibility\n")
     if start == -1 or end == -1 or end < start:
         print("README.md: no '### Charts' section to update", file=sys.stderr)
         return False
-    new = text_[:start] + snippet + "\n" + text_[end:]
+    new = text_[: start + 1] + snippet + "\n" + text_[end + 1 :]
     readme.write_text(new)
     return True
 
