@@ -37,6 +37,10 @@ mod day08;
 #[path = "day09.rs"]
 mod day09;
 
+#[allow(dead_code)]
+#[path = "day10.rs"]
+mod day10;
+
 fn main() {
     let mut day: Option<usize> = None;
     let mut part: Option<usize> = None;
@@ -114,5 +118,11 @@ fn main() {
     }
     if want(9, 2) {
         bench::run("day09 p2", || day09::day09p2(day09::INPUT));
+    }
+    if want(10, 1) {
+        bench::run("day10 p1", || day10::day10(day10::INPUT));
+    }
+    if want(10, 2) {
+        bench::run("day10 p2", || day10::day10p2(day10::INPUT));
     }
 }

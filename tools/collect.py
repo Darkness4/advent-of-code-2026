@@ -45,7 +45,7 @@ def main():
         run(["cargo", "build", "--release"], cwd=ROOT / "rust")
 
     rows = []
-    # One bench_all binary per language runs all 12 benchmarks in one place.
+    # One bench_all binary per language runs all 20 benchmarks in one place.
     for lang, exe in (
         ("zig", ROOT / "zig-out" / "bin" / "bench_all"),
         ("rust", ROOT / "rust" / "target" / "release" / "bench_all"),

@@ -47,7 +47,7 @@ Both implementations have a dedicated benchmark binary that runs all benchmarks
 in one place, with flags to select a specific day or part:
 
 ```shell
-# Zig: benchmark all 18 benchmarks
+# Zig: benchmark all 20 benchmarks
 zig build bench_all
 ./zig-out/bin/bench_all
 
@@ -57,7 +57,7 @@ zig build bench_all
 # Zig: benchmark only day06 part 1
 ./zig-out/bin/bench_all --day 6 --part 1
 
-# Rust: benchmark all 18 benchmarks
+# Rust: benchmark all 20 benchmarks
 cd rust
 cargo build --release
 target/release/bench_all
@@ -123,6 +123,8 @@ zig build <dayX>
 | day08 | p2   | 1000000 | 0.52 ± 0.36 µs | 0.48 µs  | 81.0 µs  | 0.51 µs  | 0.64 µs  | 0.70 µs  |
 | day09 | p1   | 2833    | 662.0 ± 27.5 µs | 633.1 µs | 953.6 µs | 673.0 µs | 758.1 µs | 836.5 µs |
 | day09 | p2   | 755     | 2.54 ± 0.03 ms  | 2.50 ms  | 2.74 ms  | 2.56 ms  | 2.62 ms  | 2.66 ms  |
+| day10 | p1   | 33634   | 12.1 ± 0.8 µs   | 11.8 µs  | 58.2 µs  | 12.0 µs  | 15.3 µs  | 16.8 µs  |
+| day10 | p2   | 54      | 27.44 ± 0.82 ms | 25.76 ms | 29.65 ms | 27.92 ms | 29.65 ms | 29.65 ms |
 
 ### Rust
 
@@ -149,6 +151,8 @@ Single run per day on the same machine, release profile
 | day08 | p2   | 1000000 | 0.74 ± 0.91 µs  | 0.70 µs  | 140.4 µs | 0.72 µs  | 0.73 µs  | 0.77 µs  |
 | day09 | p1   | 1581    | 1.26 ± 0.08 ms  | 1.19 ms  | 1.99 ms  | 1.27 ms  | 1.53 ms  | 1.64 ms  |
 | day09 | p2   | 722     | 2.80 ± 0.10 ms  | 2.71 ms  | 3.75 ms  | 2.82 ms  | 3.27 ms  | 3.36 ms  |
+| day10 | p1   | 39034   | 17.0 ± 1.6 µs   | 16.2 µs  | 101.4 µs | 16.9 µs  | 21.1 µs  | 24.2 µs  |
+| day10 | p2   | 49      | 42.64 ± 1.57 ms | 39.66 ms | 49.01 ms | 43.43 ms | 49.01 ms | 49.01 ms |
 
 ### Charts
 
