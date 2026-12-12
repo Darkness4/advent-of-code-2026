@@ -16,6 +16,7 @@ pub fn build(b: *std.Build) !void {
         const name = entry.name;
         if (std.mem.eql(u8, name, "bench.zig")) continue; // helper module, not a day
         if (std.mem.eql(u8, name, "bench_all.zig")) continue; // benchmark binary, built below
+        if (std.mem.eql(u8, name, "scan.zig")) continue; // helper module, not a day
         if (!std.mem.endsWith(u8, name, ".zig")) continue;
         days[day_count] = b.dupe(name[0 .. name.len - ".zig".len]);
         day_count += 1;

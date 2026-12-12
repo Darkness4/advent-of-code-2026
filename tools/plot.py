@@ -25,7 +25,7 @@ ZIG = "#e5a00d"
 RUST = "#ce422b"
 FONT = "-apple-system,Segoe UI,Helvetica,Arial,sans-serif"
 
-DAY_ORDER = [f"day0{i}" for i in range(1, 11)]
+DAY_ORDER = [f"day{i:02d}" for i in range(1, 13)]
 
 
 def esc(s):

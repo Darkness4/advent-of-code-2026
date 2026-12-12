@@ -1,25 +1,8 @@
 const std = @import("std");
+const scan = @import("scan.zig");
 
 const input = std.mem.trim(u8, @embedFile("day01.txt"), "\n");
 const input_test = std.mem.trim(u8, @embedFile("day01_test.txt"), "\n");
-
-/// scanNumber scans a number in a string. Much more efficient than std.fmt.parseInt
-/// since we ignore '-' and other characters that could define a number (like hex, etc...).
-/// A very naive implementation, yet the fastest for Advent of Code.
-fn scanNumber(comptime T: type, data: []const u8, idx: *usize) ?T {
-    if (idx.* >= data.len) return null;
-    var char = data[idx.*];
-    if (char < '0' or char > '9') return null;
-    // Peel the first digit so the loop body has no optional branch.
-    var number: T = char - '0';
-    while (true) {
-        idx.* += 1;
-        if (idx.* >= data.len) return number;
-        char = data[idx.*];
-        if (char < '0' or char > '9') return number;
-        number = number * 10 + (char - '0');
-    }
-}
 
 pub fn day01(data: []const u8) !usize {
     return pick(data, false);
@@ -35,7 +18,7 @@ fn pick(data: []const u8, comptime least: bool) !usize {
     var lines = std.mem.splitScalar(u8, data, '\n');
     while (lines.next()) |line| {
         var ch_idx: usize = 0;
-        const v = scanNumber(i64, line, &ch_idx) orelse unreachable;
+        const v = scan.number(i64, line, &ch_idx) orelse unreachable;
         counts[@intCast(v)] += 1;
     }
     // top/bottom 3 by count, first occurrence wins ties

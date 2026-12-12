@@ -205,12 +205,7 @@ fn regionP2Cost(allocator: std.mem.Allocator, lines: []const []const u8) !u64 {
 }
 
 /// Part one: multiply together the per-region sums of nearest-shelter distances.
-pub fn day10(_: std.mem.Allocator, data: []const u8) !u64 {
-    // Resettable search pool: the bench harness calls this thousands of times
-    // and the FBA cannot roll back interleaved frees, so every call starts
-    // fresh instead of leaking into the caller's allocator.
-    var fba = std.heap.FixedBufferAllocator.init(&pool);
-    const allocator = fba.allocator();
+pub fn day10(allocator: std.mem.Allocator, data: []const u8) !u64 {
     var region: std.ArrayList([]const u8) = .empty;
     defer region.deinit(allocator);
 
@@ -231,10 +226,7 @@ pub fn day10(_: std.mem.Allocator, data: []const u8) !u64 {
 }
 
 /// Part two: multiply together the per-region broadcast-mode minima.
-pub fn day10p2(_: std.mem.Allocator, data: []const u8) !u64 {
-    // See day10: resettable pool so repeated bench calls never leak.
-    var fba = std.heap.FixedBufferAllocator.init(&pool);
-    const allocator = fba.allocator();
+pub fn day10p2(allocator: std.mem.Allocator, data: []const u8) !u64 {
     var region: std.ArrayList([]const u8) = .empty;
     defer region.deinit(allocator);
 
@@ -255,9 +247,10 @@ pub fn day10p2(_: std.mem.Allocator, data: []const u8) !u64 {
 }
 
 /// Static memory pool for the timed region: no heap calls inside it. The
+/// Run the puzzle input and print both answers with their wall times.
 /// search expands a few hundred thousand configurations of at most a dozen
 /// robots; 256 MiB covers any plausible lake sketch with room to spare.
-/// File-scope because a large local risks the stack; .bss costs no file space.
+/// File-scope because a 256 MiB local would overflow the stack.
 var pool: [256 * 1024 * 1024]u8 = undefined;
 
 /// Run the puzzle input and print both answers with their wall times.

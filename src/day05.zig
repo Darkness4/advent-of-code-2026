@@ -1,4 +1,5 @@
 const std = @import("std");
+const scan = @import("scan.zig");
 
 const input = std.mem.trim(u8, @embedFile("day05.txt"), "\n");
 
@@ -21,13 +22,16 @@ fn parseOps(data: []const u8, ops: []Op) usize {
         } else if (std.mem.eql(u8, tok, "[bksp]")) {
             ops[n] = .bksp;
         } else if (body[0] == '*') {
-            ops[n] = .{ .mul = std.fmt.parseInt(u64, body[1..], 10) catch 0 };
+            var idx: usize = 0;
+            ops[n] = .{ .mul = scan.number(u64, body[1..], &idx) orelse 0 };
         } else if (body[0] == '/') {
-            ops[n] = .{ .div = std.fmt.parseInt(u64, body[1..], 10) catch 0 };
+            var idx: usize = 0;
+            ops[n] = .{ .div = scan.number(u64, body[1..], &idx) orelse 0 };
         } else if (std.mem.indexOfScalar(u8, body, '-')) |i| {
             ops[n] = .{ .repl = .{ .from = body[0], .to = body[i + 2] } };
         } else {
-            ops[n] = .{ .app = std.fmt.parseInt(u8, body, 10) catch 0 };
+            var idx: usize = 0;
+            ops[n] = .{ .app = scan.number(u8, body, &idx) orelse 0 };
         }
         n += 1;
     }
@@ -44,7 +48,8 @@ fn repl(v: u64, from: u8, to: u8) u64 {
         out[len] = if (c == from) to else c;
         len += 1;
     }
-    return std.fmt.parseInt(u64, out[0..len], 10) catch 0;
+    var idx: usize = 0;
+    return scan.number(u64, out[0..len], &idx) orelse 0;
 }
 
 fn octReadback(v: u64) u64 {
@@ -67,7 +72,8 @@ fn octReadback(v: u64) u64 {
         while (i < tl) : (i += 1) buf[i] = tmp[tl - 1 - i];
         len = tl;
     }
-    return std.fmt.parseInt(u64, buf[0..len], 10) catch 0;
+    var idx: usize = 0;
+    return scan.number(u64, buf[0..len], &idx) orelse 0;
 }
 
 fn apply(v: u64, op: Op) u64 {
@@ -180,12 +186,13 @@ pub fn day05p2(allocator: std.mem.Allocator, data: []const u8) !usize {
     return sum;
 }
 
+var pool: [128 * 1024]u8 = undefined;
+
 pub fn main() !void {
     var io_threaded = std.Io.Threaded.init_single_threaded;
     const io = io_threaded.io();
     // Static memory pool: no OS heap calls inside the timed region.
     // Needs to hold the 1<<13 u64 slot table (64 KiB) plus slack.
-    var pool: [128 * 1024]u8 = undefined;
     var fba = std.heap.FixedBufferAllocator.init(&pool);
     const allocator = fba.allocator();
     const start = std.Io.Timestamp.now(io, .awake);

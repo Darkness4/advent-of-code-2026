@@ -128,6 +128,7 @@ pub fn letterAt(seed: []const u8, pos: u64) u8 {
 /// Static memory pool for the timed region: no heap calls inside it. The only
 /// allocations are the two answer strings (≤ max_len bytes each), so 64 KiB is
 /// generous. File-scope because a large local would risk the stack.
+
 var pool: [64 * 1024]u8 = undefined;
 
 pub fn main() !void {

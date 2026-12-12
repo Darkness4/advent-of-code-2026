@@ -41,11 +41,12 @@ pub fn day02p2(allocator: std.mem.Allocator, data: []const u8) !usize {
     return day02(sorted);
 }
 
+var pool: [input.len + 16]u8 = undefined;
+
 pub fn main() !void {
     var io_threaded = std.Io.Threaded.init_single_threaded;
     const io = io_threaded.io();
     // Static memory pool: no OS heap calls inside the timed region.
-    var pool: [input.len + 16]u8 = undefined;
     var fba = std.heap.FixedBufferAllocator.init(&pool);
     const allocator = fba.allocator();
     const start = std.Io.Timestamp.now(io, .awake);

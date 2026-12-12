@@ -11,6 +11,7 @@
 //! heap allocated and each location is computed at most once.
 
 const std = @import("std");
+const scan = @import("scan.zig");
 
 const input = std.mem.trim(u8, @embedFile("day07.txt"), "\n");
 const input_test = std.mem.trim(u8, @embedFile("day07_test.txt"), "\n");
@@ -78,23 +79,6 @@ fn find(map: *const Map, name: []const u8) ?u16 {
     return null;
 }
 
-/// Parse a signed integer (`+17`, `-91`, `123`), advancing `idx` past it.
-fn scanSigned(data: []const u8, idx: *usize) isize {
-    var sign: isize = 1;
-    if (data[idx.*] == '-') {
-        sign = -1;
-        idx.* += 1;
-    } else if (data[idx.*] == '+') {
-        idx.* += 1;
-    }
-    var v: isize = 0;
-    while (idx.* < data.len and data[idx.*] >= '0' and data[idx.*] <= '9') {
-        v = v * 10 + (data[idx.*] - '0');
-        idx.* += 1;
-    }
-    return sign * v;
-}
-
 /// Copy a name (bytes up to the next space or newline) into `buf`.
 fn scanName(data: []const u8, idx: *usize, buf: *[max_name_len]u8) usize {
     var len: usize = 0;
@@ -122,9 +106,9 @@ fn build(map: *Map, data: []const u8) void {
 
         if (std.mem.startsWith(u8, data[idx..], "at ")) {
             idx += "at ".len;
-            const x = scanSigned(data, &idx);
+            const x = scan.signed(isize, data, &idx);
             idx += 1; // ','
-            const y = scanSigned(data, &idx);
+            const y = scan.signed(isize, data, &idx);
             rule = .at;
             at = .{ x, y };
         } else if (std.mem.startsWith(u8, data[idx..], "between ")) {
@@ -139,9 +123,9 @@ fn build(map: *Map, data: []const u8) void {
             slot[1] = lookupOrCreate(map, n2[0..l2]);
         } else {
             // "<dx>,<dy> from <name>"
-            const dx = scanSigned(data, &idx);
+            const dx = scan.signed(isize, data, &idx);
             idx += 1; // ','
-            const dy = scanSigned(data, &idx);
+            const dy = scan.signed(isize, data, &idx);
             idx += " from ".len;
             var n1: [max_name_len]u8 = undefined;
             const l1 = scanName(data, &idx, &n1);
@@ -347,9 +331,9 @@ fn solveSystem(allocator: std.mem.Allocator, data: []const u8, target: []const u
         var e = Eqn{};
         if (std.mem.startsWith(u8, data[idx..], "at ")) {
             idx += "at ".len;
-            const x = scanSigned(data, &idx);
+            const x = scan.signed(isize, data, &idx);
             idx += 1;
-            const y = scanSigned(data, &idx);
+            const y = scan.signed(isize, data, &idx);
             e.vars[0] = self_idx;
             e.coeffs[0] = 1;
             e.nt = 1;
@@ -372,9 +356,9 @@ fn solveSystem(allocator: std.mem.Allocator, data: []const u8, target: []const u
             e.coeffs[2] = -1;
             e.nt = 3;
         } else {
-            const dx = scanSigned(data, &idx);
+            const dx = scan.signed(isize, data, &idx);
             idx += 1;
-            const dy = scanSigned(data, &idx);
+            const dy = scan.signed(isize, data, &idx);
             idx += " from ".len;
             var n1: [max_name_len]u8 = undefined;
             const l1 = scanName(data, &idx, &n1);
@@ -481,14 +465,12 @@ pub fn day07p2(allocator: std.mem.Allocator, data: []const u8) !Coord {
 /// (801×895×32 B) dominates, with the equation table (~192 KiB) and pivot
 /// column on top. 32 MiB leaves comfortable slack. File-scope because a
 /// 32 MiB local would overflow the stack.
-var pool: [32 * 1024 * 1024]u8 = undefined;
 
 /// Run the puzzle input and print the answer with its wall time.
 pub fn main() !void {
     var io_threaded = std.Io.Threaded.init_single_threaded;
     const io = io_threaded.io();
-    var fba = std.heap.FixedBufferAllocator.init(&pool);
-    const allocator = fba.allocator();
+    const allocator = std.heap.page_allocator; // day07 is stack-only; allocator unused.
     const start = std.Io.Timestamp.now(io, .awake);
     const result_p1 = try day07(allocator, input);
     const after_p1 = std.Io.Timestamp.now(io, .awake);

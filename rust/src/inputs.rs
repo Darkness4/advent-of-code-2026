@@ -18,3 +18,5 @@ pub const DAY07_TEST: &str = include_str!("../../src/day07_test.txt");
 pub const DAY08: &str = include_str!("../../src/day08.txt");
 pub const DAY09: &str = include_str!("../../src/day09.txt");
 pub const DAY10: &str = include_str!("../../src/day10.txt");
+pub const DAY11: &str = include_str!("../../src/day11.txt");
+pub const DAY12: &str = include_str!("../../src/day12.txt");

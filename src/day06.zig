@@ -16,30 +16,13 @@
 //! Both parts share the same static `Grid`; nothing is heap allocated.
 
 const std = @import("std");
+const scan = @import("scan.zig");
 
 const input = std.mem.trim(u8, @embedFile("day06.txt"), "\n");
 const input_test = std.mem.trim(u8, @embedFile("day06_test.txt"), "\n");
 
 const max_nodes = 2100; // ids reach 2026 but only 1681 tiles exist
 const max_edges = 3600; // one edge per comma-separated neighbour
-
-/// scanNumber scans a number in a string. Much more efficient than std.fmt.parseInt
-/// since we ignore '-' and other characters that could define a number (like hex, etc...).
-/// A very naive implementation, yet the fastest for Advent of Code.
-fn scanNumber(comptime T: type, data: []const u8, idx: *usize) ?T {
-    if (idx.* >= data.len) return null;
-    var char = data[idx.*];
-    if (char < '0' or char > '9') return null;
-    // Peel the first digit so the loop body has no optional branch.
-    var number: T = char - '0';
-    while (true) {
-        idx.* += 1;
-        if (idx.* >= data.len) return number;
-        char = data[idx.*];
-        if (char < '0' or char > '9') return number;
-        number = number * 10 + (char - '0');
-    }
-}
 
 /// Flat adjacency list for the whole puzzle: at most four neighbours per tile.
 /// `deg` doubles as the presence mask, so `deg[id] == 0` means "no such tile"
@@ -61,15 +44,15 @@ fn build(g: *Grid, data: []const u8) void {
 
     var idx: usize = 0;
     while (idx < data.len) {
-        const a = scanNumber(u16, data, &idx) orelse break;
+        const a = scan.number(u16, data, &idx) orelse break;
         while (idx < data.len and data[idx] != '-') idx += 1;
         idx += 1;
-        var b = scanNumber(u16, data, &idx) orelse break;
+        var b = scan.number(u16, data, &idx) orelse break;
         edges[n_edges] = .{ a, b };
         n_edges += 1;
         while (idx < data.len and data[idx] == ',') {
             idx += 1;
-            b = scanNumber(u16, data, &idx) orelse break;
+            b = scan.number(u16, data, &idx) orelse break;
             edges[n_edges] = .{ a, b };
             n_edges += 1;
         }

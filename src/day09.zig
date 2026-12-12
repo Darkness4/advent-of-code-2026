@@ -202,9 +202,10 @@ pub fn day09p2(allocator: std.mem.Allocator, data: []const u8) !u64 {
 /// Static memory pool for the timed region: no heap calls inside it. The grid
 /// is rows×cols bytes times three mask arrays plus slack; 1 MiB covers any
 /// plausible mainboard sketch. File-scope because a large local risks the stack.
-var pool: [1024 * 1024]u8 = undefined;
 
 /// Run the puzzle input and print both answers with their wall times.
+var pool: [1024 * 1024]u8 = undefined;
+
 pub fn main() !void {
     var io_threaded = std.Io.Threaded.init_single_threaded;
     const io = io_threaded.io();

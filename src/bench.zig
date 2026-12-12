@@ -5,6 +5,11 @@ const min_runs: usize = 4;
 // Cap: at ~20ns/run the raw formula would ask for 100M samples (1.6GB).
 const max_runs: usize = 1_000_000;
 
+/// Set by the harness to reset the day allocator between runs: a
+/// FixedBufferAllocator never reclaims interleaved frees, so a day function
+/// that allocates per run would otherwise exhaust the pool.
+pub var reset_day: ?*const fn () void = null;
+
 /// Runs `func` repeatedly to fill a ~deadline budget, then prints
 /// avg±stddev, min, max, p75, p99, p995 in nanoseconds.
 pub fn run(
@@ -21,6 +26,7 @@ pub fn run(
     const sink: *volatile Payload = &sink_storage;
 
     // Dummy run: its duration calibrates the run count.
+    if (reset_day) |r| r();
     var t0 = std.Io.Timestamp.now(io, .awake);
     sink.* = try @call(.auto, func, args);
     const first_ns: i96 = t0.durationTo(std.Io.Timestamp.now(io, .awake)).nanoseconds;
@@ -33,6 +39,7 @@ pub fn run(
     const samples = try allocator.alloc(i96, runs);
     defer allocator.free(samples);
     for (samples) |*s| {
+        if (reset_day) |r| r();
         const t = std.Io.Timestamp.now(io, .awake);
         sink.* = try @call(.auto, func, args);
         s.* = t.durationTo(std.Io.Timestamp.now(io, .awake)).nanoseconds;

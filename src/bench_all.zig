@@ -10,6 +10,8 @@ const d7 = @import("day07.zig");
 const d8 = @import("day08.zig");
 const d9 = @import("day09.zig");
 const d10 = @import("day10.zig");
+const d11 = @import("day11.zig");
+const d12 = @import("day12.zig");
 
 const input01 = std.mem.trim(u8, @embedFile("day01.txt"), "\n");
 const input02 = std.mem.trim(u8, @embedFile("day02.txt"), "\n");
@@ -21,6 +23,7 @@ const input07 = std.mem.trim(u8, @embedFile("day07.txt"), "\n");
 const input08 = std.mem.trim(u8, @embedFile("day08.txt"), "\n");
 const input09 = std.mem.trim(u8, @embedFile("day09.txt"), "\n");
 const input10 = std.mem.trim(u8, @embedFile("day10.txt"), "\n");
+const input11 = std.mem.trim(u8, @embedFile("day11.txt"), "\n");
 
 fn selected(day_filter: ?usize, part_filter: ?usize, day: usize, part: usize) bool {
     return (day_filter == null or day_filter.? == day) and
@@ -31,7 +34,12 @@ fn selected(day_filter: ?usize, part_filter: ?usize, day: usize, part: usize) bo
 /// the biggest input plus day05's 1<<13 u64 slot table and day07's ne×cols
 /// rational matrix (~22 MiB profiled peak). 32 MiB leaves slack. File-scope
 /// because a 32 MiB local would overflow the stack.
-var pool: [32 * 1024 * 1024]u8 = undefined;
+var pool: [256 * 1024 * 1024]u8 = undefined;
+var day_fba = std.heap.FixedBufferAllocator.init(&pool);
+
+fn resetDay() void {
+    day_fba.reset();
+}
 
 /// Runs every benchmark in one place (or the subset picked by --day N / --part 1|2).
 /// Build with `zig build bench_all`, then run `./zig-out/bin/bench_all`.
@@ -40,8 +48,8 @@ pub fn main(init: std.process.Init.Minimal) !void {
     const io = io_threaded.io();
     // Harness scratch (sample buffer); the day functions get their own pool below.
     const allocator = std.heap.page_allocator;
-    var fba = std.heap.FixedBufferAllocator.init(&pool);
-    const day_allocator = fba.allocator();
+    const day_allocator = day_fba.allocator();
+    bench.reset_day = resetDay;
 
     var day_filter: ?usize = null;
     var part_filter: ?usize = null;
@@ -80,6 +88,9 @@ pub fn main(init: std.process.Init.Minimal) !void {
     if (selected(day_filter, part_filter, 9, 2)) try bench.run(allocator, io, "day09 p2", d9.day09p2, .{ day_allocator, input09 });
     if (selected(day_filter, part_filter, 10, 1)) try bench.run(allocator, io, "day10 p1", d10.day10, .{ day_allocator, input10 });
     if (selected(day_filter, part_filter, 10, 2)) try bench.run(allocator, io, "day10 p2", d10.day10p2, .{ day_allocator, input10 });
+    if (selected(day_filter, part_filter, 11, 1)) try bench.run(allocator, io, "day11 p1", d11.day11, .{ input11 });
+    if (selected(day_filter, part_filter, 11, 2)) try bench.run(allocator, io, "day11 p2", d11.day11p2, .{ day_allocator, input11 });
+    if (selected(day_filter, part_filter, 12, 1)) try bench.run(allocator, io, "day12 p1", d12.day12, .{ allocator });
 }
 
 fn parseFlag(name: []const u8, value: ?[*:0]const u8) !usize {
